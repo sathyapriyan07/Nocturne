@@ -241,7 +241,7 @@ export function SearchPage() {
             {/* Desktop Filter Sidebar */}
             {tab === 'movies' && (
               <aside className="hidden w-64 shrink-0 lg:block">
-                <div className="sticky top-20 rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)]">
+                <div className="sticky top-6 rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)]">
                   <h2 className="mb-4 font-display text-base font-semibold text-[var(--text-primary)]">
                     Filters
                   </h2>

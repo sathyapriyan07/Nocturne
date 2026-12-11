@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 
 export function Footer() {
   return (
-    <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] pb-24 pt-10 md:pb-12">
+    <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] pb-24 pt-10 sm:pb-24">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
           <div>

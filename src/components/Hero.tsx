@@ -48,7 +48,7 @@ export function Hero({ movies }: HeroProps) {
   const inWatchlist = isInWatchlist(active.id);
 
   return (
-    <section aria-label="Featured films" className="mx-auto max-w-[1200px] px-4 pt-2 pb-6 sm:px-6 sm:pt-4 sm:pb-8">
+    <section aria-label="Featured films" className="mx-auto max-w-[1200px] px-4 pt-6 pb-6 sm:px-6 sm:pt-8 sm:pb-8">
       <div className="flex flex-col items-center">
         {/* 3D Coverflow Hero Stage */}
         <CoverflowCarousel
