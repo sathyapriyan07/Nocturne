@@ -27,9 +27,9 @@
   --radius-lg: 20px;
   --radius-xl: 24px;
 
-  --font-display: "Montserrat", system-ui, sans-serif;
-  --font-body: "Montserrat", system-ui, sans-serif;
-  --font-mono: "Montserrat", system-ui, sans-serif;
+  --font-display: "New Title", "Satoshi", system-ui, sans-serif;
+  --font-body: "Satoshi", system-ui, sans-serif;
+  --font-mono: "Satoshi", system-ui, sans-serif;
 
   --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
 }

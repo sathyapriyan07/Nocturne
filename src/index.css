@@ -4,9 +4,9 @@
 @import "./styles/globals.css";
 
 @theme {
-  --font-sans: "Montserrat", system-ui, sans-serif;
-  --font-display: "Montserrat", system-ui, sans-serif;
-  --font-mono: "Montserrat", system-ui, sans-serif;
+  --font-sans: "Satoshi", system-ui, sans-serif;
+  --font-display: "New Title", "Satoshi", system-ui, sans-serif;
+  --font-mono: "Satoshi", system-ui, sans-serif;
   --color-background: var(--bg-canvas);
   --color-foreground: var(--text-primary);
   --color-muted: var(--bg-elevated);
