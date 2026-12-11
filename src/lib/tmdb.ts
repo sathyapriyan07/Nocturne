@@ -141,12 +141,17 @@ async function tmdbFetch<T>(
     }
   } else {
     try {
-      res = await fetchDirectTmdb(path, params, token, 1200);
+      res = await fetchDirectTmdb(path, params, token, 1800);
     } catch {
       // Direct browser call timed out or failed (e.g. ISP block on api.themoviedb.org)
-      // Persist proxy preference so future searches & reloads are instant
-      setPreferProxy(true);
       res = await fetchProxyTmdb(path, params, token);
+      if (res.status === 404 && !(res.headers.get('content-type') || '').includes('application/json')) {
+        setPreferProxy(false);
+        res = await fetchDirectTmdb(path, params, token, 8000);
+      } else if (res.ok || (res.headers.get('content-type') || '').includes('application/json')) {
+        // Persist proxy preference only when the /api/tmdb proxy actually responds
+        setPreferProxy(true);
+      }
     }
   }
 
