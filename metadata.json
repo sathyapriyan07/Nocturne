@@ -1,0 +1,8 @@
+{
+  "name": "Reel — Curated Movie Catalog",
+  "description": "An Apple-inspired, mobile-first movie discovery catalog powered by Supabase and TMDB.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,597 @@
+import { useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { Bookmark, Check, Eye, Film, Play, Share2, X } from 'lucide-react';
+import { fetchMovieDetail, fetchSimilarMovies } from './api';
+import { extractIdFromSlug, personPath } from '@/src/lib/slug';
+import { backdropSrcSet, posterSrcSet, tmdbImageUrl } from '@/src/lib/image';
+import { formatCurrency, formatDate, formatRuntime, formatYear, getLanguageName } from '@/src/lib/format';
+import { useWatchlist } from '@/src/hooks/useWatchlist';
+import { WatchProviders } from '@/src/components/WatchProviders';
+import { CastRail } from '@/src/components/CastRail';
+import { PosterRail } from '@/src/components/PosterRail';
+import { MovieDetailSkeleton } from '@/src/components/Skeletons';
+import { EmptyState } from '@/src/components/ui/EmptyState';
+import { Seo } from '@/src/components/ui/Seo';
+import type { MovieVideoRow } from '@/src/types/database';
+
+export function MovieDetailPage() {
+  const { id: param } = useParams();
+  const movieId = extractIdFromSlug(param);
+  const { isInWatchlist, toggleWatchlist, isWatched, toggleWatched } = useWatchlist();
+
+  const [activeVideo, setActiveVideo] = useState<MovieVideoRow | null>(null);
+  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
+  const [shareToast, setShareToast] = useState<string | null>(null);
+  const [failedLogoPath, setFailedLogoPath] = useState<string | null>(null);
+
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['movie', movieId],
+    queryFn: () => fetchMovieDetail(movieId!),
+    enabled: movieId !== null,
+    staleTime: 1000 * 60 * 5,
+  });
+
+  const { data: similar = [] } = useQuery({
+    queryKey: ['similar-movies', movieId],
+    queryFn: () => fetchSimilarMovies(movieId!, 12),
+    enabled: movieId !== null && Boolean(data),
+    staleTime: 1000 * 60 * 10,
+  });
+
+  const trailer = useMemo(() => {
+    if (!data?.videos) return null;
+    const yt = data.videos.filter((v) => v.site?.toLowerCase() === 'youtube');
+    return (
+      yt.find((v) => v.type === 'Trailer' && v.official) ||
+      yt.find((v) => v.type === 'Trailer') ||
+      yt.find((v) => v.type === 'Teaser') ||
+      yt[0] ||
+      null
+    );
+  }, [data?.videos]);
+
+  const directors = useMemo(
+    () => (data?.crew || []).filter((c) => c.job === 'Director' && c.people),
+    [data?.crew]
+  );
+
+  const writers = useMemo(
+    () =>
+      (data?.crew || []).filter(
+        (c) => (c.job === 'Writer' || c.job === 'Screenplay' || c.job === 'Story') && c.people
+      ),
+    [data?.crew]
+  );
+
+  const keyCrew = useMemo(() => {
+    const seen = new Set<string>();
+    return (data?.crew || []).filter((c) => {
+      if (!c.people) return false;
+      const key = `${c.person_id}:${c.job}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }, [data?.crew]);
+
+  if (movieId === null) {
+    return (
+      <EmptyState
+        icon={<Film className="h-6 w-6" />}
+        title="Movie not found"
+        description="The requested movie link is invalid."
+        action={
+          <Link
+            to="/"
+            className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--accent)] px-6 py-2.5 text-sm font-medium text-white"
+          >
+            Back to Discover
+          </Link>
+        }
+      />
+    );
+  }
+
+  if (isLoading) return <MovieDetailSkeleton />;
+
+  if (isError || !data) {
+    return (
+      <EmptyState
+        icon={<Film className="h-6 w-6" />}
+        title="Movie unavailable"
+        description="This title is not in the catalog or is currently hidden."
+        action={
+          <Link
+            to="/"
+            className="inline-flex min-h-[44px] items-center rounded-xl bg-[var(--accent)] px-6 py-2.5 text-sm font-medium text-white"
+          >
+            Back to Discover
+          </Link>
+        }
+      />
+    );
+  }
+
+  const { movie, genres, cast, videos, images, providers, collectionMovies } = data;
+  const backdropUrl = tmdbImageUrl(movie.backdrop_path, 'w1280');
+  const posterUrl = tmdbImageUrl(movie.poster_path, 'w500');
+  const logoUrl =
+    movie.logo_path && failedLogoPath !== movie.logo_path
+      ? tmdbImageUrl(movie.logo_path, 'w500')
+      : null;
+  const inWatchlist = isInWatchlist(movie.id);
+  const watched = isWatched(movie.id);
+
+  const year = formatYear(movie.release_date);
+  const runtime = formatRuntime(movie.runtime);
+  const rating = movie.vote_average && movie.vote_average > 0 ? movie.vote_average.toFixed(1) : null;
+
+  const handleShare = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: movie.title,
+          text: movie.tagline || `Check out ${movie.title} on Reel`,
+          url,
+        });
+      } else {
+        await navigator.clipboard.writeText(url);
+        setShareToast('Link copied to clipboard');
+        setTimeout(() => setShareToast(null), 2500);
+      }
+    } catch {
+      // User cancelled share sheet
+    }
+  };
+
+  const backdropPhotos = images.filter((img) => img.kind === 'backdrop').slice(0, 8);
+  const youtubeVideos = videos.filter((v) => v.site?.toLowerCase() === 'youtube').slice(0, 6);
+
+  return (
+    <>
+      <Seo
+        title={`${movie.title}${year ? ` (${year})` : ''}`}
+        description={movie.overview || movie.tagline || `Explore cast, trailers, and where to watch ${movie.title}.`}
+        image={backdropUrl || posterUrl}
+        type="video.movie"
+      />
+
+      <article className="pb-16">
+        {/* Full-width Hero Backdrop */}
+        <div className="relative h-[300px] w-full overflow-hidden bg-zinc-950 sm:h-[440px]">
+          {backdropUrl ? (
+            <img
+              src={backdropUrl}
+              srcSet={backdropSrcSet(movie.backdrop_path)}
+              sizes="100vw"
+              alt={`${movie.title} backdrop`}
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="h-full w-full object-cover object-center"
+            />
+          ) : (
+            <div className="h-full w-full bg-gradient-to-br from-zinc-800 to-zinc-950" />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-canvas)] via-black/45 to-black/20" />
+          {logoUrl && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-28 z-10 mx-auto max-w-[1200px] px-4 sm:bottom-36 sm:px-6">
+              <div className="sm:pl-[216px]">
+                <img
+                  src={logoUrl}
+                  alt={`${movie.title} logo`}
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  onError={() => setFailedLogoPath(movie.logo_path)}
+                  className="max-h-12 w-auto max-w-[200px] object-contain object-left drop-shadow-[0_4px_18px_rgba(0,0,0,0.85)] sm:max-h-20 sm:max-w-[320px]"
+                />
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Main Header & Poster */}
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+          <div className="-mt-24 relative z-10 flex flex-col gap-6 sm:-mt-32 sm:flex-row sm:items-end">
+            <div className="aspect-[2/3] w-36 shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-[var(--bg-elevated)] shadow-[var(--shadow-elevated)] sm:w-48">
+              {posterUrl ? (
+                <img
+                  src={posterUrl}
+                  srcSet={posterSrcSet(movie.poster_path)}
+                  sizes="(max-width: 640px) 144px, 192px"
+                  alt={`${movie.title} poster`}
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center bg-zinc-900 p-4 text-center text-xs text-white/70">
+                  {movie.title}
+                </div>
+              )}
+            </div>
+
+            <div className="flex-1 pb-1">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-[var(--text-secondary)] tabular-nums">
+                {year && <span>{year}</span>}
+                {runtime && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>{runtime}</span>
+                  </>
+                )}
+                {movie.certification && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>{movie.certification}</span>
+                  </>
+                )}
+                {rating && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-semibold text-[var(--text-primary)]">
+                      ★ {rating}
+                      {movie.vote_count ? ` (${movie.vote_count.toLocaleString()})` : ''}
+                    </span>
+                  </>
+                )}
+              </div>
+
+              <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-[var(--text-primary)] [text-wrap:balance] sm:text-5xl">
+                {movie.title}
+              </h1>
+
+              {movie.tagline && (
+                <p className="mt-2 text-base italic text-[var(--text-secondary)]">{movie.tagline}</p>
+              )}
+
+              {genres.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {genres.map((g) => (
+                    <Link
+                      key={g.id}
+                      to={`/search?genres=${g.id}`}
+                      className="inline-flex min-h-[36px] items-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] whitespace-nowrap"
+                    >
+                      {g.name}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Action Bar */}
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => toggleWatchlist(movie.id)}
+              className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
+                inWatchlist
+                  ? 'bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]'
+                  : 'bg-[var(--text-primary)] text-[var(--bg-canvas)] hover:opacity-90'
+              }`}
+            >
+              {inWatchlist ? <Check className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
+              <span>{inWatchlist ? 'In Watchlist' : 'Add to Watchlist'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => toggleWatched(movie.id)}
+              className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors whitespace-nowrap ${
+                watched
+                  ? 'border-[var(--accent)] bg-[var(--accent-subtle)] text-[var(--accent)]'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
+              }`}
+            >
+              <Eye className="h-4 w-4" />
+              <span>{watched ? 'Watched' : 'Mark Watched'}</span>
+            </button>
+
+            {trailer && (
+              <button
+                type="button"
+                onClick={() => setActiveVideo(trailer)}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] whitespace-nowrap"
+              >
+                <Play className="h-4 w-4" />
+                <span>Watch Trailer</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={handleShare}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] whitespace-nowrap"
+            >
+              <Share2 className="h-4 w-4" />
+              <span>Share</span>
+            </button>
+
+            {shareToast && (
+              <span className="text-xs font-medium text-[var(--accent)]" role="status">
+                {shareToast}
+              </span>
+            )}
+          </div>
+
+          {/* Overview & Key Facts */}
+          <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-3">
+            <div className="lg:col-span-2">
+              <h2 className="font-display text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+                Overview
+              </h2>
+              <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
+                {movie.overview || 'No synopsis available for this title.'}
+              </p>
+
+              {(directors.length > 0 || writers.length > 0) && (
+                <div className="mt-6 grid grid-cols-1 gap-4 border-t border-[var(--border-hairline)] pt-6 sm:grid-cols-2">
+                  {directors.length > 0 && (
+                    <div>
+                      <span className="text-xs font-medium text-[var(--text-tertiary)]">Director</span>
+                      <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                        {directors.map((d) => (
+                          <Link
+                            key={d.person_id}
+                            to={personPath(d.person_id, d.people?.slug || d.people?.name)}
+                            className="text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent)]"
+                          >
+                            {d.people?.name}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {writers.length > 0 && (
+                    <div>
+                      <span className="text-xs font-medium text-[var(--text-tertiary)]">Writers</span>
+                      <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                        {writers.slice(0, 4).map((w) => (
+                          <Link
+                            key={`${w.person_id}-${w.job}`}
+                            to={personPath(w.person_id, w.people?.slug || w.people?.name)}
+                            className="text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent)]"
+                          >
+                            {w.people?.name}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <aside className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-card)]">
+              <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">Details</h2>
+              <dl className="mt-4 space-y-3 text-sm tabular-nums">
+                <div className="flex justify-between gap-4">
+                  <dt className="text-[var(--text-secondary)]">Release Date</dt>
+                  <dd className="font-medium text-[var(--text-primary)] text-right">
+                    {formatDate(movie.release_date)}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-[var(--text-secondary)]">Status</dt>
+                  <dd className="font-medium text-[var(--text-primary)] text-right">{movie.status || '—'}</dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-[var(--text-secondary)]">Language</dt>
+                  <dd className="font-medium text-[var(--text-primary)] text-right">
+                    {getLanguageName(movie.original_language)}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-[var(--text-secondary)]">Budget</dt>
+                  <dd className="font-medium text-[var(--text-primary)] text-right">
+                    {formatCurrency(movie.budget)}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-[var(--text-secondary)]">Revenue</dt>
+                  <dd className="font-medium text-[var(--text-primary)] text-right">
+                    {formatCurrency(movie.revenue)}
+                  </dd>
+                </div>
+                {movie.production_countries && movie.production_countries.length > 0 && (
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-[var(--text-secondary)]">Countries</dt>
+                    <dd className="font-medium text-[var(--text-primary)] text-right">
+                      {movie.production_countries.map((c) => c.name).join(', ')}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            </aside>
+          </div>
+
+          {/* Where to Watch */}
+          <div className="mt-10">
+            <WatchProviders providers={providers} />
+          </div>
+
+          {/* Cast Rail */}
+          <div className="mt-6">
+            <CastRail cast={cast} />
+          </div>
+
+          {/* Key Crew */}
+          {keyCrew.length > 0 && (
+            <section className="py-6 border-t border-[var(--border-hairline)]">
+              <h2 className="font-display text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+                Key Crew
+              </h2>
+              <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+                {keyCrew.slice(0, 12).map((c) => (
+                  <Link
+                    key={`${c.person_id}-${c.job}`}
+                    to={personPath(c.person_id, c.people?.slug || c.people?.name)}
+                    className="group rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 transition-colors hover:border-[var(--accent)]"
+                  >
+                    <p className="text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+                      {c.people?.name}
+                    </p>
+                    <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{c.job}</p>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Videos */}
+          {youtubeVideos.length > 0 && (
+            <section className="py-6 border-t border-[var(--border-hairline)]">
+              <h2 className="font-display text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+                Videos &amp; Trailers
+              </h2>
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {youtubeVideos.map((vid) => (
+                  <button
+                    key={vid.id}
+                    type="button"
+                    onClick={() => setActiveVideo(vid)}
+                    className="group relative flex flex-col overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-left shadow-[var(--shadow-card)]"
+                  >
+                    <div className="relative aspect-video w-full bg-zinc-900">
+                      <img
+                        src={`https://i.ytimg.com/vi/${encodeURIComponent(vid.key)}/hqdefault.jpg`}
+                        alt={vid.name || 'Trailer thumbnail'}
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+                      />
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/40 transition-colors">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-zinc-950 shadow-lg">
+                          <Play className="h-5 w-5 fill-current pl-0.5" />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="p-3.5">
+                      <p className="line-clamp-1 text-sm font-semibold text-[var(--text-primary)]">
+                        {vid.name || vid.type}
+                      </p>
+                      <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{vid.type || 'Video'}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Photos Gallery */}
+          {backdropPhotos.length > 0 && (
+            <section className="py-6 border-t border-[var(--border-hairline)]">
+              <h2 className="font-display text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+                Photos
+              </h2>
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {backdropPhotos.map((img) => {
+                  const thumb = tmdbImageUrl(img.file_path, 'w780');
+                  const full = tmdbImageUrl(img.file_path, 'original');
+                  if (!thumb || !full) return null;
+                  return (
+                    <button
+                      key={img.id}
+                      type="button"
+                      onClick={() => setLightboxImage(full)}
+                      className="aspect-video overflow-hidden rounded-2xl bg-[var(--bg-elevated)]"
+                    >
+                      <img
+                        src={thumb}
+                        alt={`${movie.title} still`}
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover transition-transform duration-200 hover:scale-[1.03]"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+        </div>
+
+        {/* Collection Rail */}
+        {movie.collection && collectionMovies.length > 0 && (
+          <div className="mt-4">
+            <PosterRail title={`Part of ${movie.collection.name}`} movies={collectionMovies} />
+          </div>
+        )}
+
+        {/* Similar Movies Rail */}
+        {similar.length > 0 && (
+          <div className="mt-2">
+            <PosterRail title="More Like This" movies={similar} />
+          </div>
+        )}
+
+        {/* YouTube Trailer Modal */}
+        {activeVideo && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+            role="dialog"
+            aria-modal="true"
+            onClick={() => setActiveVideo(null)}
+          >
+            <div
+              className="relative w-full max-w-4xl overflow-hidden rounded-3xl bg-black shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between px-5 py-3 text-white">
+                <span className="line-clamp-1 text-sm font-medium">{activeVideo.name || 'Trailer'}</span>
+                <button
+                  type="button"
+                  onClick={() => setActiveVideo(null)}
+                  aria-label="Close trailer"
+                  className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full hover:bg-white/15"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <div className="aspect-video w-full">
+                <iframe
+                  title={activeVideo.name || 'Movie trailer'}
+                  src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(activeVideo.key)}?autoplay=1&rel=0`}
+                  allow="autoplay; encrypted-media; picture-in-picture"
+                  allowFullScreen
+                  className="h-full w-full border-0"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Image Lightbox */}
+        {lightboxImage && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-md"
+            role="dialog"
+            aria-modal="true"
+            onClick={() => setLightboxImage(null)}
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxImage(null)}
+              aria-label="Close image"
+              className="absolute right-4 top-4 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <img
+              src={lightboxImage}
+              alt={`${movie.title} gallery view`}
+              referrerPolicy="no-referrer"
+              className="max-h-[88dvh] max-w-full rounded-2xl object-contain"
+              onClick={(e) => e.stopPropagation()}
+            />
+          </div>
+        )}
+      </article>
+    </>
+  );
+}
