@@ -4,9 +4,9 @@
 @import "./styles/globals.css";
 
 @theme {
-  --font-sans: "Inter", system-ui, sans-serif;
-  --font-display: "Syne", "Inter", system-ui, sans-serif;
-  --font-mono: "Inter", system-ui, sans-serif;
+  --font-sans: "Montserrat", system-ui, sans-serif;
+  --font-display: "Montserrat", system-ui, sans-serif;
+  --font-mono: "Montserrat", system-ui, sans-serif;
   --color-background: var(--bg-canvas);
   --color-foreground: var(--text-primary);
   --color-muted: var(--bg-elevated);
