@@ -5,7 +5,7 @@
 
 @theme {
   --font-sans: "Inter", system-ui, sans-serif;
-  --font-display: "Inter", system-ui, sans-serif;
+  --font-display: "Syne", "Inter", system-ui, sans-serif;
   --font-mono: "Inter", system-ui, sans-serif;
   --color-background: var(--bg-canvas);
   --color-foreground: var(--text-primary);

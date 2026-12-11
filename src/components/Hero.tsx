@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Bookmark, Check, Settings } from 'lucide-react';
-import { backdropSrcSet, tmdbImageUrl } from '@/src/lib/image';
+import { tmdbImageUrl } from '@/src/lib/image';
 import { moviePath } from '@/src/lib/slug';
 import { formatRuntime, formatYear } from '@/src/lib/format';
 import { useWatchlist } from '@/src/hooks/useWatchlist';
@@ -38,8 +38,6 @@ export function Hero({ movies }: HeroProps) {
   if (movies.length === 0) return null;
 
   const active = movies[index % movies.length];
-  const backdropUrl = tmdbImageUrl(active.backdrop_path || active.poster_path, 'w1280');
-  const backdropSet = active.backdrop_path ? backdropSrcSet(active.backdrop_path) : undefined;
   const logoUrl =
     active.logo_path && failedLogoPath !== active.logo_path
       ? tmdbImageUrl(active.logo_path, 'w500')
@@ -50,120 +48,102 @@ export function Hero({ movies }: HeroProps) {
   const inWatchlist = isInWatchlist(active.id);
 
   return (
-    <section aria-label="Featured films" className="mx-auto max-w-[1200px] px-4 pt-4 sm:px-6 sm:pt-6">
-      <div className="relative overflow-hidden rounded-3xl bg-zinc-950 shadow-[var(--shadow-elevated)]">
-        {/* Ambient blurred backdrop matching active Coverflow film */}
-        {backdropUrl && (
-          <img
-            key={active.id}
-            src={backdropUrl}
-            srcSet={backdropSet}
-            sizes="(max-width: 1200px) 100vw, 1200px"
-            alt=""
-            aria-hidden="true"
-            decoding="async"
-            referrerPolicy="no-referrer"
-            className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover object-center opacity-40 blur-2xl transition-opacity duration-500"
-          />
-        )}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-black/45 to-black/90" />
+    <section aria-label="Featured films" className="mx-auto max-w-[1200px] px-4 pt-2 pb-6 sm:px-6 sm:pt-4 sm:pb-8">
+      <div className="flex flex-col items-center">
+        {/* 3D Coverflow Hero Stage */}
+        <CoverflowCarousel
+          slides={slides}
+          cardWidth="clamp(146px, 26vw, 224px)"
+          cardAspect={2 / 3}
+          rotate={42}
+          depth={0.62}
+          perspective={3.2}
+          gap={0.08}
+          showNavigation={movies.length > 1}
+          showPagination={movies.length > 1}
+          label="Featured films coverflow"
+          onSlideChange={(nextIdx) => setIndex(nextIdx)}
+          onSlideClick={(_, idx) => {
+            const target = movies[idx];
+            if (target) {
+              navigate(moviePath(target.id, target.slug || target.title));
+            }
+          }}
+          cardClassName="ring-1 ring-[var(--border-hairline)]"
+        />
 
-        <div className="relative z-10 flex flex-col items-center px-3 pt-4 pb-8 sm:px-8 sm:pt-6 sm:pb-10">
-          {/* 3D Coverflow Hero Stage */}
-          <CoverflowCarousel
-            slides={slides}
-            cardWidth="clamp(146px, 26vw, 224px)"
-            cardAspect={2 / 3}
-            rotate={42}
-            depth={0.62}
-            perspective={3.2}
-            gap={0.08}
-            showNavigation={movies.length > 1}
-            showPagination={movies.length > 1}
-            label="Featured films coverflow"
-            onSlideChange={(nextIdx) => setIndex(nextIdx)}
-            onSlideClick={(_, idx) => {
-              const target = movies[idx];
-              if (target) {
-                navigate(moviePath(target.id, target.slug || target.title));
-              }
-            }}
-            cardClassName="ring-1 ring-white/15"
-          />
-
-          {/* Active Featured Film Details */}
-          <div className="mt-6 flex max-w-xl flex-col items-center text-center">
-            <div className="mb-2 flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-white/75 tabular-nums">
-              <span>Featured</span>
-              {year && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>{year}</span>
-                </>
-              )}
-              {runtime && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>{runtime}</span>
-                </>
-              )}
-              {rating && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>★ {rating}</span>
-                </>
-              )}
-            </div>
-
-            {logoUrl ? (
+        {/* Active Featured Film Details */}
+        <div className="mt-6 flex max-w-xl flex-col items-center text-center">
+          <div className="mb-2 flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-[var(--text-secondary)] tabular-nums">
+            <span>Featured</span>
+            {year && (
               <>
-                <h1 className="sr-only">{active.title}</h1>
-                <img
-                  src={logoUrl}
-                  alt={active.title}
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  onError={() => setFailedLogoPath(active.logo_path ?? null)}
-                  className="max-h-16 w-auto max-w-[85%] object-contain drop-shadow-[0_4px_16px_rgba(0,0,0,0.65)] sm:max-h-24"
-                />
+                <span aria-hidden="true">·</span>
+                <span>{year}</span>
               </>
-            ) : (
-              <h1 className="font-display text-2xl font-bold tracking-tight text-white [text-wrap:balance] sm:text-4xl">
-                {active.title}
-              </h1>
             )}
-
-            {(active.overview || active.tagline) && (
-              <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-white/80 sm:text-base">
-                {active.overview || active.tagline}
-              </p>
+            {runtime && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{runtime}</span>
+              </>
             )}
+            {rating && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>★ {rating}</span>
+              </>
+            )}
+          </div>
 
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                to={moviePath(active.id, active.slug || active.title)}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-white px-6 py-2.5 text-sm font-semibold text-zinc-950 transition-transform duration-150 active:scale-[0.98] hover:bg-white/90 whitespace-nowrap"
-              >
-                View film
-              </Link>
-              <button
-                type="button"
-                onClick={() => toggleWatchlist(active.id)}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/15 px-5 py-2.5 text-sm font-medium text-white backdrop-blur-md transition-colors duration-150 hover:bg-white/25 whitespace-nowrap"
-              >
-                {inWatchlist ? (
-                  <>
-                    <Check className="h-4 w-4" />
-                    <span>In Watchlist</span>
-                  </>
-                ) : (
-                  <>
-                    <Bookmark className="h-4 w-4" />
-                    <span>+ Watchlist</span>
-                  </>
-                )}
-              </button>
-            </div>
+          {logoUrl ? (
+            <>
+              <h1 className="sr-only">{active.title}</h1>
+              <img
+                src={logoUrl}
+                alt={active.title}
+                decoding="async"
+                referrerPolicy="no-referrer"
+                onError={() => setFailedLogoPath(active.logo_path ?? null)}
+                className="max-h-16 w-auto max-w-[85%] object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)] sm:max-h-24"
+              />
+            </>
+          ) : (
+            <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] [text-wrap:balance] sm:text-4xl">
+              {active.title}
+            </h1>
+          )}
+
+          {(active.overview || active.tagline) && (
+            <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+              {active.overview || active.tagline}
+            </p>
+          )}
+
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              to={moviePath(active.id, active.slug || active.title)}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[var(--accent)] px-6 py-2.5 text-sm font-semibold text-white transition-transform duration-150 active:scale-[0.98] hover:bg-[var(--accent-hover)] whitespace-nowrap"
+            >
+              View film
+            </Link>
+            <button
+              type="button"
+              onClick={() => toggleWatchlist(active.id)}
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-elevated)] whitespace-nowrap"
+            >
+              {inWatchlist ? (
+                <>
+                  <Check className="h-4 w-4" />
+                  <span>In Watchlist</span>
+                </>
+              ) : (
+                <>
+                  <Bookmark className="h-4 w-4" />
+                  <span>+ Watchlist</span>
+                </>
+              )}
+            </button>
           </div>
         </div>
       </div>

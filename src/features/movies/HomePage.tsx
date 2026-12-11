@@ -4,7 +4,7 @@ import { fetchHomeCatalog, fetchMoviesByIds } from './api';
 import { isSupabaseConfigured } from '@/src/lib/supabase';
 import { useWatchlist } from '@/src/hooks/useWatchlist';
 import { EmptyCatalogHero, Hero } from '@/src/components/Hero';
-import { AccordionSection } from '@/src/components/AccordionSection';
+import { CoverflowSection } from '@/src/components/CoverflowSection';
 import { HeroSkeleton, RailSkeleton } from '@/src/components/Skeletons';
 import { EmptyState } from '@/src/components/ui/EmptyState';
 import { Seo } from '@/src/components/ui/Seo';
@@ -81,27 +81,27 @@ export function HomePage() {
             <Hero movies={data!.featured} />
 
             {orderedWatchlistMovies.length > 0 && (
-              <AccordionSection
+              <CoverflowSection
                 title="Continue from your watchlist"
                 movies={orderedWatchlistMovies}
                 seeAllTo="/watchlist"
               />
             )}
 
-            <AccordionSection
+            <CoverflowSection
               title="Now in Theaters"
               movies={data!.nowInTheaters}
               seeAllTo="/search?sort=release_date"
             />
 
-            <AccordionSection title="Trending" movies={data!.trending} seeAllTo="/search?sort=popularity" />
+            <CoverflowSection title="Trending" movies={data!.trending} seeAllTo="/search?sort=popularity" />
 
-            <AccordionSection title="Top Rated" movies={data!.topRated} seeAllTo="/search?sort=rating" />
+            <CoverflowSection title="Top Rated" movies={data!.topRated} seeAllTo="/search?sort=rating" />
 
-            <AccordionSection title="Recently Added" movies={data!.recentlyAdded} seeAllTo="/search" />
+            <CoverflowSection title="Recently Added" movies={data!.recentlyAdded} seeAllTo="/search" />
 
             {data!.genreRails.map(({ genre, movies }) => (
-              <AccordionSection
+              <CoverflowSection
                 key={genre.id}
                 title={genre.name}
                 movies={movies}
