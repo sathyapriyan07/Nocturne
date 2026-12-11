@@ -1,5 +1,6 @@
 import { getSupabaseClient } from './supabase';
 import { toSlug } from './slug';
+import { customTrailerRowId, extractYouTubeId } from './youtube';
 import type { WatchProviderType } from '@/src/types/database';
 
 const TMDB_API_BASE = 'https://api.themoviedb.org/3';
@@ -258,6 +259,7 @@ export interface ImportMovieOptions {
   posterPath?: string | null;
   backdropPath?: string | null;
   logoPath?: string | null;
+  trailerUrl?: string | null;
 }
 
 function pickBestLogo(logos?: TmdbImageItem[]): string | null {
@@ -602,8 +604,12 @@ export async function importMovieById(
     throwPgError('movie_crew', crewErr);
   }
 
-  // 5. Videos (optional)
-  const { error: delVidErr } = await supabase.from('movie_videos').delete().eq('movie_id', data.id);
+  // 5. Videos (optional; preserve any admin-added custom trailer link)
+  const { error: delVidErr } = await supabase
+    .from('movie_videos')
+    .delete()
+    .eq('movie_id', data.id)
+    .not('id', 'like', 'custom-trailer-%');
   throwPgError('movie_videos delete', delVidErr);
   if (shouldImportVideos) {
     const videos = (data.videos?.results || []).slice(0, 15).map((v) => ({
@@ -619,6 +625,30 @@ export async function importMovieById(
     if (videos.length > 0) {
       const { error: vidErr } = await supabase.from('movie_videos').upsert(videos, { onConflict: 'id' });
       throwPgError('movie_videos', vidErr);
+    }
+  }
+
+  if (options.trailerUrl !== undefined) {
+    const customId = customTrailerRowId(data.id);
+    const customYtId = extractYouTubeId(options.trailerUrl);
+    if (customYtId) {
+      const { error: customVidErr } = await supabase.from('movie_videos').upsert(
+        {
+          id: customId,
+          movie_id: data.id,
+          key: customYtId,
+          site: 'YouTube',
+          type: 'Trailer',
+          name: 'Official Trailer',
+          official: true,
+          published_at: nowIso,
+        },
+        { onConflict: 'id' }
+      );
+      throwPgError('movie_videos custom trailer', customVidErr);
+    } else if (options.trailerUrl === null || options.trailerUrl === '') {
+      const { error: delCustomErr } = await supabase.from('movie_videos').delete().eq('id', customId);
+      throwPgError('movie_videos custom trailer delete', delCustomErr);
     }
   }
 

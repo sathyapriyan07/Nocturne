@@ -1,12 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, RefreshCw, Save, Trash2, Tv } from 'lucide-react';
+import { ArrowLeft, RefreshCw, Save, Trash2, Tv, Video, X } from 'lucide-react';
 import { getSupabaseClient } from '@/src/lib/supabase';
 import { importMovieById, refreshWatchProvidersOnly } from '@/src/lib/tmdb';
 import { moviePath } from '@/src/lib/slug';
+import { customTrailerRowId, extractYouTubeId, toYouTubeWatchUrl } from '@/src/lib/youtube';
 import { Seo } from '@/src/components/ui/Seo';
-import type { MovieRow } from '@/src/types/database';
+import type { MovieRow, MovieVideoRow } from '@/src/types/database';
 
 export function AdminMovieEditPage() {
   const { id } = useParams();
@@ -14,17 +15,36 @@ export function AdminMovieEditPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const { data: movie, isLoading, refetch } = useQuery({
+  const { data: editData, isLoading, refetch } = useQuery({
     queryKey: ['admin-movie-edit', movieId],
     enabled: Number.isFinite(movieId) && movieId > 0,
     queryFn: async () => {
       const supabase = getSupabaseClient();
       if (!supabase) return null;
-      const { data, error } = await supabase.from('movies').select('*').eq('id', movieId).maybeSingle();
-      if (error) throw error;
-      return data as MovieRow | null;
+      const [{ data: movieData, error: movieErr }, { data: videoRows }] = await Promise.all([
+        supabase.from('movies').select('*').eq('id', movieId).maybeSingle(),
+        supabase
+          .from('movie_videos')
+          .select('*')
+          .eq('movie_id', movieId)
+          .order('official', { ascending: false }),
+      ]);
+      if (movieErr) throw movieErr;
+      if (!movieData) return null;
+      const videos = (videoRows || []) as MovieVideoRow[];
+      const customTrailer = videos.find((v) => v.id === customTrailerRowId(movieId)) || null;
+      const tmdbTrailer =
+        videos.find((v) => !v.id.startsWith('custom-trailer-') && v.site?.toLowerCase() === 'youtube') || null;
+      return {
+        movie: movieData as MovieRow,
+        customTrailer,
+        tmdbTrailer,
+      };
     },
   });
+
+  const movie = editData?.movie || null;
+  const tmdbFallbackTrailer = editData?.tmdbTrailer || null;
 
   const [title, setTitle] = useState('');
   const [tagline, setTagline] = useState('');
@@ -32,6 +52,7 @@ export function AdminMovieEditPage() {
   const [posterPath, setPosterPath] = useState('');
   const [backdropPath, setBackdropPath] = useState('');
   const [logoPath, setLogoPath] = useState('');
+  const [trailerUrl, setTrailerUrl] = useState('');
   const [certification, setCertification] = useState('');
   const [releaseDate, setReleaseDate] = useState('');
   const [runtime, setRuntime] = useState('');
@@ -44,28 +65,41 @@ export function AdminMovieEditPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!movie) return;
-    setTitle(movie.title || '');
-    setTagline(movie.tagline || '');
-    setOverview(movie.overview || '');
-    setPosterPath(movie.poster_path || '');
-    setBackdropPath(movie.backdrop_path || '');
-    setLogoPath(movie.logo_path || '');
-    setCertification(movie.certification || '');
-    setReleaseDate(movie.release_date || '');
-    setRuntime(movie.runtime ? String(movie.runtime) : '');
-    setIsFeatured(Boolean(movie.is_featured));
-    setIsHidden(Boolean(movie.is_hidden));
-  }, [movie]);
+    if (!editData?.movie) return;
+    const m = editData.movie;
+    setTitle(m.title || '');
+    setTagline(m.tagline || '');
+    setOverview(m.overview || '');
+    setPosterPath(m.poster_path || '');
+    setBackdropPath(m.backdrop_path || '');
+    setLogoPath(m.logo_path || '');
+    setTrailerUrl(
+      editData.customTrailer?.key ? toYouTubeWatchUrl(editData.customTrailer.key) || editData.customTrailer.key : ''
+    );
+    setCertification(m.certification || '');
+    setReleaseDate(m.release_date || '');
+    setRuntime(m.runtime ? String(m.runtime) : '');
+    setIsFeatured(Boolean(m.is_featured));
+    setIsHidden(Boolean(m.is_hidden));
+  }, [editData]);
 
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
     const supabase = getSupabaseClient();
     if (!supabase || !movie) return;
+
+    const trimmedTrailer = trailerUrl.trim();
+    const parsedYtId = trimmedTrailer ? extractYouTubeId(trimmedTrailer) : null;
+    if (trimmedTrailer && !parsedYtId) {
+      setErrorMsg('Please enter a valid YouTube trailer URL (youtube.com or youtu.be) or 11-character video ID.');
+      return;
+    }
+
     setSaving(true);
     setStatusMsg(null);
     setErrorMsg(null);
     try {
+      const nowIso = new Date().toISOString();
       const { error } = await supabase
         .from('movies')
         .update({
@@ -80,10 +114,32 @@ export function AdminMovieEditPage() {
           runtime: runtime ? Number.parseInt(runtime, 10) : null,
           is_featured: isFeatured,
           is_hidden: isHidden,
-          updated_at: new Date().toISOString(),
+          updated_at: nowIso,
         })
         .eq('id', movie.id);
       if (error) throw error;
+
+      const customId = customTrailerRowId(movie.id);
+      if (parsedYtId) {
+        const { error: vidErr } = await supabase.from('movie_videos').upsert(
+          {
+            id: customId,
+            movie_id: movie.id,
+            key: parsedYtId,
+            site: 'YouTube',
+            type: 'Trailer',
+            name: 'Official Trailer',
+            official: true,
+            published_at: nowIso,
+          },
+          { onConflict: 'id' }
+        );
+        if (vidErr) throw vidErr;
+      } else {
+        const { error: delVidErr } = await supabase.from('movie_videos').delete().eq('id', customId);
+        if (delVidErr) throw delVidErr;
+      }
+
       setStatusMsg('Changes saved.');
       await refetch();
       queryClient.invalidateQueries({ queryKey: ['movie', movie.id] });
@@ -312,6 +368,69 @@ export function AdminMovieEditPage() {
                   </div>
                 )}
               </div>
+            </div>
+
+            <div className="sm:col-span-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label htmlFor="custom-trailer-url" className="block text-xs font-semibold text-[var(--text-secondary)]">
+                  Hero Trailer Link (YouTube URL or Video ID)
+                </label>
+                {tmdbFallbackTrailer && !trailerUrl.trim() && (
+                  <span className="text-[11px] text-[var(--text-tertiary)]">
+                    TMDB trailer active ({tmdbFallbackTrailer.key})
+                  </span>
+                )}
+              </div>
+              <div className="mt-1.5 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <div className="relative flex-1">
+                  <Video className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-tertiary)]" />
+                  <input
+                    id="custom-trailer-url"
+                    type="text"
+                    value={trailerUrl}
+                    onChange={(e) => setTrailerUrl(e.target.value)}
+                    placeholder="https://www.youtube.com/watch?v=..."
+                    className="min-h-[44px] w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] pl-10 pr-10 text-sm text-[var(--text-primary)]"
+                  />
+                  {trailerUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setTrailerUrl('')}
+                      aria-label="Clear custom trailer link"
+                      className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+                {(() => {
+                  const previewId = extractYouTubeId(trailerUrl);
+                  if (!trailerUrl.trim()) return null;
+                  if (!previewId) {
+                    return (
+                      <span className="text-xs font-medium text-red-500">
+                        Invalid YouTube URL
+                      </span>
+                    );
+                  }
+                  return (
+                    <div className="flex items-center gap-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-1.5 pr-3">
+                      <img
+                        src={`https://i.ytimg.com/vi/${encodeURIComponent(previewId)}/mqdefault.jpg`}
+                        alt="YouTube trailer thumbnail preview"
+                        referrerPolicy="no-referrer"
+                        className="h-10 w-18 rounded-lg object-cover"
+                      />
+                      <span className="text-xs font-medium text-[var(--text-secondary)] tabular-nums">
+                        {previewId}
+                      </span>
+                    </div>
+                  );
+                })()}
+              </div>
+              <p className="mt-1.5 text-[11px] text-[var(--text-tertiary)]">
+                Plays directly in the movie detail page hero via YouTube embed. Leave blank to fall back to the imported TMDB trailer.
+              </p>
             </div>
           </div>
 

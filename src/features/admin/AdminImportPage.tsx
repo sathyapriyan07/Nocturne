@@ -32,6 +32,7 @@ import {
 } from '@/src/lib/tmdb';
 import { tmdbImageUrl } from '@/src/lib/image';
 import { formatYear } from '@/src/lib/format';
+import { extractYouTubeId } from '@/src/lib/youtube';
 import { Seo } from '@/src/components/ui/Seo';
 
 interface ImportLogEntry {
@@ -45,6 +46,7 @@ interface ArtworkOverride {
   posterPath?: string | null;
   backdropPath?: string | null;
   logoPath?: string | null;
+  trailerUrl?: string | null;
 }
 
 export function AdminImportPage() {
@@ -77,9 +79,9 @@ export function AdminImportPage() {
   // Import confirmation modal
   const [showImportModal, setShowImportModal] = useState(false);
 
-  // Artwork picker modal state
+  // Artwork & trailer picker modal state
   const [pickerMovie, setPickerMovie] = useState<TmdbMovieSearchItem | null>(null);
-  const [pickerTab, setPickerTab] = useState<'posters' | 'backdrops' | 'logos'>('posters');
+  const [pickerTab, setPickerTab] = useState<'posters' | 'backdrops' | 'logos' | 'trailer'>('posters');
   const [artworkCache, setArtworkCache] = useState<Record<number, TmdbMovieArtwork>>({});
   const [artworkLoading, setArtworkLoading] = useState(false);
   const [artworkError, setArtworkError] = useState<string | null>(null);
@@ -210,7 +212,7 @@ export function AdminImportPage() {
 
   const openArtworkPicker = async (
     movie: TmdbMovieSearchItem,
-    initialTab: 'posters' | 'backdrops' | 'logos' = 'posters'
+    initialTab: 'posters' | 'backdrops' | 'logos' | 'trailer' = 'posters'
   ) => {
     setPickerMovie(movie);
     setPickerTab(initialTab);
@@ -267,6 +269,7 @@ export function AdminImportPage() {
           posterPath: override.posterPath,
           backdropPath: override.backdropPath,
           logoPath: override.logoPath,
+          trailerUrl: override.trailerUrl,
         });
         newlyImported.add(item.id);
         setLogs((prev) => [
@@ -613,7 +616,8 @@ export function AdminImportPage() {
                   override &&
                     (override.posterPath !== undefined ||
                       override.backdropPath !== undefined ||
-                      override.logoPath !== undefined)
+                      override.logoPath !== undefined ||
+                      Boolean(override.trailerUrl?.trim()))
                 );
 
                 return (
@@ -811,6 +815,7 @@ export function AdminImportPage() {
                     if (ov.posterPath !== undefined) tags.push('Poster');
                     if (ov.backdropPath !== undefined) tags.push('Backdrop');
                     if (ov.logoPath !== undefined) tags.push(ov.logoPath === null ? 'No Logo' : 'Logo');
+                    if (ov.trailerUrl?.trim()) tags.push('Trailer');
 
                     return (
                       <div
@@ -904,7 +909,7 @@ export function AdminImportPage() {
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] px-6 py-3">
-              <div className="inline-flex rounded-xl bg-[var(--bg-elevated)] p-1">
+              <div className="inline-flex flex-wrap rounded-xl bg-[var(--bg-elevated)] p-1">
                 {(
                   [
                     {
@@ -918,6 +923,10 @@ export function AdminImportPage() {
                     {
                       id: 'logos',
                       label: `Title Logos${activeArtwork ? ` (${activeArtwork.logos.length})` : ''}`,
+                    },
+                    {
+                      id: 'trailer',
+                      label: 'Trailer Link',
                     },
                   ] as const
                 ).map((t) => (
@@ -944,29 +953,86 @@ export function AdminImportPage() {
                       ? 'posterPath'
                       : pickerTab === 'backdrops'
                         ? 'backdropPath'
-                        : 'logoPath';
+                        : pickerTab === 'logos'
+                          ? 'logoPath'
+                          : 'trailerUrl';
                   setMovieArtworkField(pickerMovie.id, field, undefined);
                 }}
                 className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--accent)]"
               >
-                Reset {pickerTab === 'posters' ? 'poster' : pickerTab === 'backdrops' ? 'backdrop' : 'logo'} to Auto
+                {pickerTab === 'trailer'
+                  ? 'Clear trailer link'
+                  : `Reset ${pickerTab === 'posters' ? 'poster' : pickerTab === 'backdrops' ? 'backdrop' : 'logo'} to Auto`}
               </button>
             </div>
 
             <div className="flex-1 overflow-y-auto p-6">
-              {artworkLoading && (
+              {pickerTab === 'trailer' && (
+                <div className="space-y-4">
+                  <div>
+                    <label
+                      htmlFor="import-trailer-url"
+                      className="block text-xs font-semibold text-[var(--text-secondary)]"
+                    >
+                      Custom YouTube Trailer URL or Video ID
+                    </label>
+                    <input
+                      id="import-trailer-url"
+                      type="text"
+                      value={activeOverride.trailerUrl || ''}
+                      onChange={(e) =>
+                        setMovieArtworkField(
+                          pickerMovie.id,
+                          'trailerUrl',
+                          e.target.value ? e.target.value : undefined
+                        )
+                      }
+                      placeholder="https://www.youtube.com/watch?v=..."
+                      className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 text-sm text-[var(--text-primary)]"
+                    />
+                    <p className="mt-1.5 text-xs text-[var(--text-tertiary)]">
+                      Optional. Overrides TMDB&apos;s trailer as the primary YouTube embed on the movie detail page hero.
+                    </p>
+                  </div>
+
+                  {activeOverride.trailerUrl?.trim() && (() => {
+                    const ytId = extractYouTubeId(activeOverride.trailerUrl);
+                    if (!ytId) {
+                      return (
+                        <p className="text-xs font-medium text-red-500">
+                          Please enter a valid YouTube link (youtube.com or youtu.be) or 11-character video ID.
+                        </p>
+                      );
+                    }
+                    return (
+                      <div className="overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-black">
+                        <div className="aspect-video w-full max-w-md">
+                          <img
+                            src={`https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg`}
+                            alt={`${pickerMovie.title} trailer preview`}
+                            referrerPolicy="no-referrer"
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
+
+              {pickerTab !== 'trailer' && artworkLoading && (
                 <div className="py-12 text-center text-sm text-[var(--text-secondary)]">
                   Loading artwork options from TMDB…
                 </div>
               )}
 
-              {artworkError && (
+              {pickerTab !== 'trailer' && artworkError && (
                 <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-500">
                   {artworkError}
                 </div>
               )}
 
-              {!artworkLoading && !artworkError && activeArtwork && (
+              {pickerTab !== 'trailer' && !artworkLoading && !artworkError && activeArtwork && (
                 <>
                   {pickerTab === 'posters' && (
                     <ArtworkGrid

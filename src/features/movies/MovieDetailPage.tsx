@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Bookmark, Check, Eye, Film, Play, Share2, X } from 'lucide-react';
@@ -6,6 +6,7 @@ import { fetchMovieDetail, fetchSimilarMovies } from './api';
 import { extractIdFromSlug, personPath } from '@/src/lib/slug';
 import { backdropSrcSet, posterSrcSet, tmdbImageUrl } from '@/src/lib/image';
 import { formatCurrency, formatDate, formatRuntime, formatYear, getLanguageName } from '@/src/lib/format';
+import { extractYouTubeId, toYouTubeEmbedUrl } from '@/src/lib/youtube';
 import { useWatchlist } from '@/src/hooks/useWatchlist';
 import { WatchProviders } from '@/src/components/WatchProviders';
 import { CastRail } from '@/src/components/CastRail';
@@ -20,10 +21,16 @@ export function MovieDetailPage() {
   const movieId = extractIdFromSlug(param);
   const { isInWatchlist, toggleWatchlist, isWatched, toggleWatched } = useWatchlist();
 
-  const [activeVideo, setActiveVideo] = useState<MovieVideoRow | null>(null);
+  const [heroVideo, setHeroVideo] = useState<MovieVideoRow | null>(null);
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const [shareToast, setShareToast] = useState<string | null>(null);
   const [failedLogoPath, setFailedLogoPath] = useState<string | null>(null);
+
+  useEffect(() => {
+    setHeroVideo(null);
+    setLightboxImage(null);
+    setFailedLogoPath(null);
+  }, [movieId]);
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['movie', movieId],
@@ -41,8 +48,11 @@ export function MovieDetailPage() {
 
   const trailer = useMemo(() => {
     if (!data?.videos) return null;
-    const yt = data.videos.filter((v) => v.site?.toLowerCase() === 'youtube');
+    const yt = data.videos.filter(
+      (v) => v.site?.toLowerCase() === 'youtube' && Boolean(extractYouTubeId(v.key))
+    );
     return (
+      yt.find((v) => v.id.startsWith('custom-trailer-')) ||
       yt.find((v) => v.type === 'Trailer' && v.official) ||
       yt.find((v) => v.type === 'Trailer') ||
       yt.find((v) => v.type === 'Teaser') ||
@@ -147,7 +157,15 @@ export function MovieDetailPage() {
   };
 
   const backdropPhotos = images.filter((img) => img.kind === 'backdrop').slice(0, 8);
-  const youtubeVideos = videos.filter((v) => v.site?.toLowerCase() === 'youtube').slice(0, 6);
+  const youtubeVideos = videos
+    .filter((v) => v.site?.toLowerCase() === 'youtube' && Boolean(extractYouTubeId(v.key)))
+    .slice(0, 6);
+  const heroEmbedUrl = heroVideo ? toYouTubeEmbedUrl(heroVideo.key, { autoplay: true }) : null;
+
+  const playInHero = (video: MovieVideoRow) => {
+    setHeroVideo(video);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <>
@@ -159,60 +177,64 @@ export function MovieDetailPage() {
       />
 
       <article className="pb-16">
-        {/* Full-width Hero Backdrop */}
-        <div className="relative h-[300px] w-full overflow-hidden bg-zinc-950 sm:h-[440px]">
-          {backdropUrl ? (
-            <img
-              src={backdropUrl}
-              srcSet={backdropSrcSet(movie.backdrop_path)}
-              sizes="100vw"
-              alt={`${movie.title} backdrop`}
-              decoding="async"
-              referrerPolicy="no-referrer"
-              className="h-full w-full object-cover object-center"
-            />
-          ) : (
-            <div className="h-full w-full bg-gradient-to-br from-zinc-800 to-zinc-950" />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-canvas)] via-black/45 to-black/20" />
-          {logoUrl && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-28 z-10 mx-auto max-w-[1200px] px-4 sm:bottom-36 sm:px-6">
-              <div className="sm:pl-[216px]">
-                <img
-                  src={logoUrl}
-                  alt={`${movie.title} logo`}
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  onError={() => setFailedLogoPath(movie.logo_path)}
-                  className="max-h-12 w-auto max-w-[200px] object-contain object-left drop-shadow-[0_4px_18px_rgba(0,0,0,0.85)] sm:max-h-20 sm:max-w-[320px]"
+        <div className="mx-auto max-w-[1200px] px-4 pt-6 sm:px-6 sm:pt-8">
+          {/* Hero Card: Backdrop Image or Inline YouTube Trailer Embed */}
+          <div className="relative aspect-video max-h-[540px] w-full overflow-hidden rounded-3xl border border-[var(--border-hairline)] bg-zinc-950 shadow-[var(--shadow-elevated)]">
+            {heroEmbedUrl ? (
+              <>
+                <iframe
+                  title={heroVideo?.name || `${movie.title} trailer`}
+                  src={heroEmbedUrl}
+                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  className="h-full w-full border-0"
                 />
-              </div>
-            </div>
-          )}
+                <button
+                  type="button"
+                  onClick={() => setHeroVideo(null)}
+                  aria-label="Close trailer player"
+                  title="Close trailer"
+                  className="absolute right-3 top-3 z-20 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-black/70 text-white backdrop-blur-md transition-colors hover:bg-black/90 sm:right-4 sm:top-4"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </>
+            ) : (
+              <>
+                {backdropUrl ? (
+                  <img
+                    src={backdropUrl}
+                    srcSet={backdropSrcSet(movie.backdrop_path)}
+                    sizes="(max-width: 1200px) 100vw, 1200px"
+                    alt={`${movie.title} backdrop`}
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover object-center"
+                  />
+                ) : (
+                  <div className="h-full w-full bg-zinc-900" />
+                )}
+
+                {trailer && (
+                  <button
+                    type="button"
+                    onClick={() => setHeroVideo(trailer)}
+                    aria-label={`Play trailer for ${movie.title}`}
+                    className="absolute left-1/2 top-1/2 z-20 inline-flex min-h-[44px] -translate-x-1/2 -translate-y-1/2 items-center gap-2.5 rounded-xl border border-white/25 bg-black/65 px-5 py-2.5 text-sm font-semibold text-white shadow-xl backdrop-blur-md transition-transform duration-150 hover:scale-[1.03] hover:bg-black/85 active:scale-[0.98] whitespace-nowrap"
+                  >
+                    <Play className="h-4 w-4 fill-current" />
+                    <span>Play Trailer</span>
+                  </button>
+                )}
+              </>
+            )}
+          </div>
         </div>
 
-        {/* Main Header & Poster */}
+        {/* Main Header (Left) & Compact Poster (Right) */}
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-          <div className="-mt-24 relative z-10 flex flex-col gap-6 sm:-mt-32 sm:flex-row sm:items-end">
-            <div className="aspect-[2/3] w-36 shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-[var(--bg-elevated)] shadow-[var(--shadow-elevated)] sm:w-48">
-              {posterUrl ? (
-                <img
-                  src={posterUrl}
-                  srcSet={posterSrcSet(movie.poster_path)}
-                  sizes="(max-width: 640px) 144px, 192px"
-                  alt={`${movie.title} poster`}
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center bg-zinc-900 p-4 text-center text-xs text-white/70">
-                  {movie.title}
-                </div>
-              )}
-            </div>
-
-            <div className="flex-1 pb-1">
+          <div className="relative z-10 mt-6 flex flex-row items-start justify-between gap-4 sm:gap-8">
+            <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-[var(--text-secondary)] tabular-nums">
                 {year && <span>{year}</span>}
                 {runtime && (
@@ -238,25 +260,57 @@ export function MovieDetailPage() {
                 )}
               </div>
 
-              <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-[var(--text-primary)] [text-wrap:balance] sm:text-5xl">
-                {movie.title}
-              </h1>
+              {logoUrl ? (
+                <>
+                  <h1 className="sr-only">{movie.title}</h1>
+                  <img
+                    src={logoUrl}
+                    alt={`${movie.title} logo`}
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    onError={() => setFailedLogoPath(movie.logo_path)}
+                    className="mt-2.5 max-h-14 w-auto max-w-full object-contain object-left drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)] dark:drop-shadow-none sm:max-h-20 sm:max-w-[320px]"
+                  />
+                </>
+              ) : (
+                <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] [text-wrap:balance] sm:text-5xl">
+                  {movie.title}
+                </h1>
+              )}
 
               {movie.tagline && (
-                <p className="mt-2 text-base italic text-[var(--text-secondary)]">{movie.tagline}</p>
+                <p className="mt-2 text-sm italic text-[var(--text-secondary)] sm:text-base">{movie.tagline}</p>
               )}
 
               {genres.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-2">
+                <div className="mt-3 flex flex-wrap gap-1.5 sm:gap-2">
                   {genres.map((g) => (
                     <Link
                       key={g.id}
                       to={`/search?genres=${g.id}`}
-                      className="inline-flex min-h-[36px] items-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] whitespace-nowrap"
+                      className="inline-flex min-h-[34px] items-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:min-h-[36px] sm:px-3 whitespace-nowrap"
                     >
                       {g.name}
                     </Link>
                   ))}
+                </div>
+              )}
+            </div>
+
+            <div className="aspect-[2/3] w-24 shrink-0 overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] shadow-[var(--shadow-card)] sm:w-32 md:w-36">
+              {posterUrl ? (
+                <img
+                  src={posterUrl}
+                  srcSet={posterSrcSet(movie.poster_path)}
+                  sizes="(max-width: 640px) 96px, 144px"
+                  alt={`${movie.title} poster`}
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center bg-zinc-900 p-3 text-center text-xs text-white/70">
+                  {movie.title}
                 </div>
               )}
             </div>
@@ -293,11 +347,15 @@ export function MovieDetailPage() {
             {trailer && (
               <button
                 type="button"
-                onClick={() => setActiveVideo(trailer)}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] whitespace-nowrap"
+                onClick={() => (heroEmbedUrl ? setHeroVideo(null) : playInHero(trailer))}
+                className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors whitespace-nowrap ${
+                  heroEmbedUrl
+                    ? 'border-[var(--accent)] bg-[var(--accent-subtle)] text-[var(--accent)]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
+                }`}
               >
                 <Play className="h-4 w-4" />
-                <span>Watch Trailer</span>
+                <span>{heroEmbedUrl ? 'Close Trailer' : 'Watch Trailer'}</span>
               </button>
             )}
 
@@ -452,7 +510,7 @@ export function MovieDetailPage() {
                   <button
                     key={vid.id}
                     type="button"
-                    onClick={() => setActiveVideo(vid)}
+                    onClick={() => playInHero(vid)}
                     className="group relative flex flex-col overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-left shadow-[var(--shadow-card)]"
                   >
                     <div className="relative aspect-video w-full bg-zinc-900">
@@ -527,42 +585,6 @@ export function MovieDetailPage() {
         {similar.length > 0 && (
           <div className="mt-2">
             <PosterRail title="More Like This" movies={similar} />
-          </div>
-        )}
-
-        {/* YouTube Trailer Modal */}
-        {activeVideo && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
-            role="dialog"
-            aria-modal="true"
-            onClick={() => setActiveVideo(null)}
-          >
-            <div
-              className="relative w-full max-w-4xl overflow-hidden rounded-3xl bg-black shadow-2xl"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-center justify-between px-5 py-3 text-white">
-                <span className="line-clamp-1 text-sm font-medium">{activeVideo.name || 'Trailer'}</span>
-                <button
-                  type="button"
-                  onClick={() => setActiveVideo(null)}
-                  aria-label="Close trailer"
-                  className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full hover:bg-white/15"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-              <div className="aspect-video w-full">
-                <iframe
-                  title={activeVideo.name || 'Movie trailer'}
-                  src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(activeVideo.key)}?autoplay=1&rel=0`}
-                  allow="autoplay; encrypted-media; picture-in-picture"
-                  allowFullScreen
-                  className="h-full w-full border-0"
-                />
-              </div>
-            </div>
           </div>
         )}
 
