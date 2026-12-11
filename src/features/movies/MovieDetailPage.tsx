@@ -5,7 +5,7 @@ import { Bookmark, Check, Eye, Film, Play, Share2, X } from 'lucide-react';
 import { fetchMovieDetail, fetchSimilarMovies } from './api';
 import { extractIdFromSlug, personPath } from '@/src/lib/slug';
 import { backdropSrcSet, posterSrcSet, tmdbImageUrl } from '@/src/lib/image';
-import { formatCurrency, formatDate, formatRuntime, formatYear, getLanguageName } from '@/src/lib/format';
+import { formatRuntime, formatYear } from '@/src/lib/format';
 import { extractYouTubeId, toYouTubeEmbedUrl } from '@/src/lib/youtube';
 import { useWatchlist } from '@/src/hooks/useWatchlist';
 import { WatchProviders } from '@/src/components/WatchProviders';
@@ -383,8 +383,8 @@ export function MovieDetailPage() {
           </div>
 
           {/* Overview & Key Facts */}
-          <div className="order-2 mt-6 grid grid-cols-1 gap-10 lg:grid-cols-3 sm:mt-10">
-            <div className="lg:col-span-2">
+          <div className="order-2 mt-6 sm:mt-10">
+            <div>
               <h2 className="font-display text-base font-semibold tracking-tight text-[var(--text-primary)] sm:text-xl">
                 Overview
               </h2>
@@ -430,53 +430,7 @@ export function MovieDetailPage() {
               )}
             </div>
 
-            <aside className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-card)]">
-              <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">Details</h2>
-              <dl className="mt-4 space-y-3 text-sm tabular-nums">
-                <div className="flex justify-between gap-4">
-                  <dt className="text-[var(--text-secondary)]">Release Date</dt>
-                  <dd className="font-medium text-[var(--text-primary)] text-right">
-                    {formatDate(movie.release_date)}
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-[var(--text-secondary)]">Status</dt>
-                  <dd className="font-medium text-[var(--text-primary)] text-right">{movie.status || '—'}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-[var(--text-secondary)]">Language</dt>
-                  <dd className="font-medium text-[var(--text-primary)] text-right">
-                    {getLanguageName(movie.original_language)}
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-[var(--text-secondary)]">Budget</dt>
-                  <dd className="font-medium text-[var(--text-primary)] text-right">
-                    {formatCurrency(movie.budget)}
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-[var(--text-secondary)]">Revenue</dt>
-                  <dd className="font-medium text-[var(--text-primary)] text-right">
-                    {formatCurrency(movie.revenue)}
-                  </dd>
-                </div>
-                {movie.production_countries && movie.production_countries.length > 0 && (
-                  <div className="flex justify-between gap-4">
-                    <dt className="text-[var(--text-secondary)]">Countries</dt>
-                    <dd className="font-medium text-[var(--text-primary)] text-right">
-                      {movie.production_countries.map((c) => c.name).join(', ')}
-                    </dd>
-                  </div>
-                )}
-              </dl>
-            </aside>
           </div>
-          </div>
-
-          {/* Where to Watch */}
-          <div className="mt-10">
-            <WatchProviders providers={providers} />
           </div>
 
           {/* Cast Rail */}
@@ -595,6 +549,11 @@ export function MovieDetailPage() {
             <PosterRail title="More Like This" movies={similar} />
           </div>
         )}
+
+        {/* Where to Watch */}
+        <div className="mx-auto mt-8 w-full max-w-[1200px] px-4 sm:px-6">
+          <WatchProviders providers={providers} />
+        </div>
 
         {/* Image Lightbox */}
         {lightboxImage && (
