@@ -233,33 +233,9 @@ export function MovieDetailPage() {
 
         {/* Main Header (Left) & Compact Poster (Right) */}
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-          <div className="relative z-10 mt-6 flex flex-row items-start justify-between gap-4 sm:gap-8">
+          <div className="flex flex-col">
+          <div className="relative z-10 order-1 mt-6 flex flex-row items-start justify-between gap-4 sm:gap-8">
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-[var(--text-secondary)] tabular-nums">
-                {year && <span>{year}</span>}
-                {runtime && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span>{runtime}</span>
-                  </>
-                )}
-                {movie.certification && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span>{movie.certification}</span>
-                  </>
-                )}
-                {rating && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-semibold text-[var(--text-primary)]">
-                      ★ {rating}
-                      {movie.vote_count ? ` (${movie.vote_count.toLocaleString()})` : ''}
-                    </span>
-                  </>
-                )}
-              </div>
-
               {logoUrl ? (
                 <>
                   <h1 className="sr-only">{movie.title}</h1>
@@ -273,27 +249,54 @@ export function MovieDetailPage() {
                   />
                 </>
               ) : (
-                <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] [text-wrap:balance] sm:text-5xl">
+                <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] [text-wrap:balance] sm:text-5xl">
                   {movie.title}
                 </h1>
               )}
 
-              {movie.tagline && (
-                <p className="mt-2 text-sm italic text-[var(--text-secondary)] sm:text-base">{movie.tagline}</p>
-              )}
+              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-medium text-[var(--text-secondary)] tabular-nums sm:text-xs">
+                {year && <span>{year}</span>}
+                {runtime && (
+                  <>
+                    {year && <span aria-hidden="true">·</span>}
+                    <span>{runtime}</span>
+                  </>
+                )}
+                {movie.certification && (
+                  <>
+                    {(year || runtime) && <span aria-hidden="true">·</span>}
+                    <span>{movie.certification}</span>
+                  </>
+                )}
+                {rating && (
+                  <>
+                    {(year || runtime || movie.certification) && <span aria-hidden="true">·</span>}
+                    <span className="font-semibold text-[var(--text-primary)]">
+                      ★ {rating}
+                      {movie.vote_count ? ` (${movie.vote_count.toLocaleString()})` : ''}
+                    </span>
+                  </>
+                )}
+              </div>
 
               {genres.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-1.5 sm:gap-2">
+                <div className="mt-3 flex flex-wrap gap-x-2 text-xs text-[var(--text-secondary)] sm:text-sm">
                   {genres.map((g) => (
                     <Link
                       key={g.id}
                       to={`/search?genres=${g.id}`}
-                      className="inline-flex min-h-[34px] items-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:min-h-[36px] sm:px-3 whitespace-nowrap"
+                      className="whitespace-nowrap transition-colors hover:text-[var(--text-primary)]"
                     >
                       {g.name}
                     </Link>
                   ))}
                 </div>
+              )}
+
+              {movie.tagline && (
+                <p className="mt-2 hidden text-sm italic text-[var(--text-secondary)] sm:block sm:text-base">
+                  {movie.tagline}
+                </p>
               )}
             </div>
 
@@ -317,30 +320,34 @@ export function MovieDetailPage() {
           </div>
 
           {/* Action Bar */}
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="order-3 mt-4 flex flex-wrap items-center gap-2 sm:mt-6 sm:gap-3">
             <button
               type="button"
               onClick={() => toggleWatchlist(movie.id)}
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-colors whitespace-nowrap ${
+              className={`inline-flex min-h-8 items-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold transition-colors whitespace-nowrap sm:min-h-[44px] sm:gap-2 sm:rounded-xl sm:px-5 sm:py-2.5 sm:text-sm ${
                 inWatchlist
                   ? 'bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]'
                   : 'bg-[var(--text-primary)] text-[var(--bg-canvas)] hover:opacity-90'
               }`}
             >
-              {inWatchlist ? <Check className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
+              {inWatchlist ? (
+                <Check className="h-3 w-3 sm:h-4 sm:w-4" />
+              ) : (
+                <Bookmark className="h-3 w-3 sm:h-4 sm:w-4" />
+              )}
               <span>{inWatchlist ? 'In Watchlist' : 'Add to Watchlist'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => toggleWatched(movie.id)}
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors whitespace-nowrap ${
+              className={`inline-flex min-h-8 items-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap sm:min-h-[44px] sm:gap-2 sm:rounded-xl sm:px-4 sm:py-2.5 sm:text-sm ${
                 watched
                   ? 'border-[var(--accent)] bg-[var(--accent-subtle)] text-[var(--accent)]'
                   : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
               }`}
             >
-              <Eye className="h-4 w-4" />
+              <Eye className="h-3 w-3 sm:h-4 sm:w-4" />
               <span>{watched ? 'Watched' : 'Mark Watched'}</span>
             </button>
 
@@ -348,13 +355,13 @@ export function MovieDetailPage() {
               <button
                 type="button"
                 onClick={() => (heroEmbedUrl ? setHeroVideo(null) : playInHero(trailer))}
-                className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors whitespace-nowrap ${
+                className={`inline-flex min-h-8 items-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap sm:min-h-[44px] sm:gap-2 sm:rounded-xl sm:px-4 sm:py-2.5 sm:text-sm ${
                   heroEmbedUrl
                     ? 'border-[var(--accent)] bg-[var(--accent-subtle)] text-[var(--accent)]'
                     : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
                 }`}
               >
-                <Play className="h-4 w-4" />
+                <Play className="h-3 w-3 sm:h-4 sm:w-4" />
                 <span>{heroEmbedUrl ? 'Close Trailer' : 'Watch Trailer'}</span>
               </button>
             )}
@@ -362,9 +369,9 @@ export function MovieDetailPage() {
             <button
               type="button"
               onClick={handleShare}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] whitespace-nowrap"
+              className="inline-flex min-h-8 items-center gap-1 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-1.5 text-[11px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] whitespace-nowrap sm:min-h-[44px] sm:gap-2 sm:rounded-xl sm:px-4 sm:py-2.5 sm:text-sm"
             >
-              <Share2 className="h-4 w-4" />
+              <Share2 className="h-3 w-3 sm:h-4 sm:w-4" />
               <span>Share</span>
             </button>
 
@@ -376,12 +383,12 @@ export function MovieDetailPage() {
           </div>
 
           {/* Overview & Key Facts */}
-          <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-3">
+          <div className="order-2 mt-6 grid grid-cols-1 gap-10 lg:grid-cols-3 sm:mt-10">
             <div className="lg:col-span-2">
-              <h2 className="font-display text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+              <h2 className="font-display text-base font-semibold tracking-tight text-[var(--text-primary)] sm:text-xl">
                 Overview
               </h2>
-              <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
+              <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-base">
                 {movie.overview || 'No synopsis available for this title.'}
               </p>
 
@@ -464,6 +471,7 @@ export function MovieDetailPage() {
                 )}
               </dl>
             </aside>
+          </div>
           </div>
 
           {/* Where to Watch */}
