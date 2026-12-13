@@ -91,7 +91,7 @@ export function Hero({ movie, ambientColor, hasTrailer, onPlayTrailer }: HeroPro
           type="button"
           aria-label="Go back"
           onClick={goBack}
-          className="liquid-glass flex h-11 w-11 items-center justify-center rounded-full text-[var(--lg-ink)] transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-black/40 text-white shadow-md transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
         >
           <ArrowLeft className="h-5 w-5" strokeWidth={2} />
         </button>
@@ -102,7 +102,7 @@ export function Hero({ movie, ambientColor, hasTrailer, onPlayTrailer }: HeroPro
           type="button"
           aria-label={`Play trailer for ${movie.title}`}
           onClick={onPlayTrailer}
-          className="liquid-glass absolute left-1/2 top-[42%] z-10 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-[var(--lg-ink)] transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2 md:h-16 md:w-16"
+          className="absolute left-1/2 top-[42%] z-10 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-black/45 text-white shadow-lg transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 md:h-16 md:w-16"
         >
           <Play className="ml-0.5 h-6 w-6 fill-current" />
         </button>

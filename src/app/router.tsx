@@ -1,7 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './layout';
-import { HomePage } from '@/src/features/movies/HomePage';
+import { HomePage } from '@/src/features/home/HomePage';
 import { MovieDetailPage } from '@/src/features/movies/MovieDetailPage';
 import { PersonPage } from '@/src/features/people/PersonPage';
 import { SearchPage } from '@/src/features/search/SearchPage';

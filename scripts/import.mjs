@@ -114,9 +114,6 @@ async function importMovie(movieId) {
     file_path: logo.file_path,
     width: logo.width || null,
     height: logo.height || null,
-    iso_639_1: logo.iso_639_1 || null,
-    vote_average: logo.vote_average ?? null,
-    vote_count: logo.vote_count ?? null,
   }));
   if (logoRows.length > 0) {
     const { error: logoErr } = await supabase

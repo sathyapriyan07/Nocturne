@@ -46,9 +46,8 @@ export function MovieDetailSkeleton() {
     <div className="pb-32">
       <div className="h-[62vh] min-h-[360px] max-h-[560px] w-full bg-[var(--bg-elevated)] md:h-[70vh] md:min-h-[500px] md:max-h-[760px]" />
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-        <div className="-mt-24 flex flex-col items-center md:-mt-32 md:flex-row md:items-end md:gap-7">
-          <div className="order-2 mt-5 aspect-[2/3] w-24 shrink-0 rounded-xl bg-[var(--bg-subtle)] sm:w-28 md:order-1 md:mt-0 md:w-36 md:rounded-2xl" />
-          <div className="order-1 flex w-full flex-1 flex-col items-center space-y-3 pb-1 md:order-2 md:items-start">
+        <div className="-mt-24 md:-mt-32">
+          <div className="mx-auto flex max-w-[900px] flex-col items-center space-y-3 pb-1 md:mx-0 md:items-start">
             <div className="h-10 w-2/3 max-w-[420px] rounded-xl bg-[var(--bg-elevated)] sm:h-16" />
             <div className="h-4 w-1/2 max-w-[320px] rounded bg-[var(--bg-elevated)]" />
             <div className="flex gap-2">

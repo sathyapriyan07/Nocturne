@@ -83,7 +83,7 @@ export function ActionRow({
           aria-label={inWatchlist ? 'Remove from watchlist' : 'Add to watchlist'}
           aria-pressed={inWatchlist}
           onClick={onToggleWatchlist}
-          className="liquid-glass flex min-h-[52px] items-center justify-center rounded-full text-[var(--lg-ink)] transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2"
+          className="flex min-h-[52px] items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink)] shadow-sm transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2"
         >
           <span className="relative flex h-6 w-6 items-center justify-center">
             <Plus className={`absolute h-5 w-5 transition-[transform,opacity] motion-reduce:transition-none ${inWatchlist ? 'scale-50 opacity-0' : 'scale-100 opacity-100'}`} />
@@ -96,18 +96,18 @@ export function ActionRow({
           aria-label={watched ? 'Mark as not watched' : 'Mark as watched'}
           aria-pressed={watched}
           onClick={onToggleWatched}
-          className={`liquid-glass flex min-h-[52px] items-center justify-center rounded-full transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2 ${
-            watched ? 'text-[var(--accent)]' : 'text-[var(--lg-ink)]'
+          className={`flex min-h-[52px] items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-sm transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2 ${
+            watched ? 'text-[var(--accent)]' : 'text-[var(--ink)]'
           }`}
         >
-          <Eye className="h-5 w-5" strokeWidth={watched ? 2.4 : 1.8} />
+          <Eye className={`h-5 w-5 ${watched ? 'fill-current' : ''}`} strokeWidth={watched ? 2.4 : 1.8} />
         </button>
 
         <button
           type="button"
           aria-label="Share movie"
           onClick={share}
-          className="liquid-glass flex min-h-[52px] items-center justify-center rounded-full text-[var(--lg-ink)] transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2"
+          className="flex min-h-[52px] items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink)] shadow-sm transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2"
         >
           <Share2 className="h-5 w-5" strokeWidth={1.8} />
         </button>

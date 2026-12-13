@@ -65,7 +65,7 @@ export function DetailTabs({
 
   return (
     <section className="mx-auto mt-8 w-full max-w-[1200px] px-4 sm:px-6">
-      <div className="liquid-glass relative grid grid-cols-3 rounded-full p-1" role="tablist" aria-label="Movie details">
+      <div className="relative grid grid-cols-3 rounded-full bg-[var(--bg-elevated)] p-1" role="tablist" aria-label="Movie details">
         <span
           aria-hidden="true"
           className="detail-tab-thumb absolute inset-y-1 left-1 rounded-full"
@@ -84,7 +84,7 @@ export function DetailTabs({
             onClick={() => onSelectTab(tab.id)}
             onKeyDown={(event) => onTabKeyDown(event, index)}
             className={`relative z-10 min-h-11 rounded-full px-1 text-[11px] font-semibold leading-tight focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2 sm:text-sm ${
-              activeTab === tab.id ? 'text-[var(--lg-ink)]' : 'text-[var(--lg-ink-dim)]'
+              activeTab === tab.id ? 'text-[var(--ink)]' : 'text-[var(--ink-dim)]'
             }`}
           >
             {tab.label}

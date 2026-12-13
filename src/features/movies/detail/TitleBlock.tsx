@@ -28,7 +28,6 @@ export function TitleBlock({
   const year = formatYear(movie.release_date);
   const runtime = formatRuntime(movie.runtime);
   const logoUrl = !logoFailed ? tmdbImageUrl(movie.logo_path, 'w500') : null;
-  const posterUrl = tmdbImageUrl(movie.poster_path, 'w342');
 
   useEffect(() => {
     setLogoFailed(false);
@@ -56,23 +55,7 @@ export function TitleBlock({
         ref={titleRef}
         className="relative z-10 mx-auto -mt-24 w-full max-w-[1200px] px-4 sm:px-6 md:-mt-32"
       >
-        <div className="flex flex-col items-center text-center md:flex-row md:items-end md:gap-7 md:text-left">
-          <div className="order-2 mt-5 w-24 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-[var(--bg-elevated)] shadow-[0_12px_36px_rgba(0,0,0,.24)] sm:w-28 md:order-1 md:mt-0 md:w-36 md:rounded-2xl">
-            {posterUrl ? (
-              <img
-                src={posterUrl}
-                alt={`${movie.title} poster`}
-                loading="lazy"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                className="aspect-[2/3] w-full object-cover"
-              />
-            ) : (
-              <div className="aspect-[2/3] w-full bg-[var(--bg-subtle)]" />
-            )}
-          </div>
-
-          <div className="order-1 min-w-0 flex-1 md:order-2 md:pb-1">
+        <div className="mx-auto max-w-[900px] text-center md:mx-0 md:text-left">
             {logoUrl ? (
               <>
                 <h1 className="sr-only">{movie.title}</h1>
@@ -143,12 +126,11 @@ export function TitleBlock({
                 </span>
               )}
             </div>
-          </div>
         </div>
       </div>
 
       <div
-        className={`liquid-glass fixed inset-x-4 top-[max(env(safe-area-inset-top),12px)] z-40 mx-auto flex max-w-3xl items-center gap-3 rounded-full px-3 py-2 transition-[opacity,transform] duration-200 md:inset-x-6 ${
+        className={`fixed inset-x-4 top-[max(env(safe-area-inset-top),12px)] z-40 mx-auto flex max-w-3xl items-center gap-3 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 shadow-[var(--shadow-elevated)] transition-[opacity,transform] duration-200 md:inset-x-6 ${
           showMiniHeader ? 'translate-y-0 opacity-100' : '-translate-y-4 pointer-events-none opacity-0'
         }`}
         aria-hidden={!showMiniHeader}
@@ -158,11 +140,11 @@ export function TitleBlock({
           aria-label="Go back"
           tabIndex={showMiniHeader ? 0 : -1}
           onClick={goBack}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--lg-ink)] focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2"
         >
           <ArrowLeft className="h-4 w-4" />
         </button>
-        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-[var(--lg-ink)]">{movie.title}</span>
+        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-[var(--ink)]">{movie.title}</span>
         <button
           type="button"
           tabIndex={showMiniHeader ? 0 : -1}

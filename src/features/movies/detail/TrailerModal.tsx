@@ -10,6 +10,8 @@ interface TrailerModalProps {
 }
 
 export default function TrailerModal({ video, movieTitle, onClose }: TrailerModalProps) {
+  const embedUrl = toYouTubeEmbedUrl(video.key, { autoplay: true });
+
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
@@ -36,13 +38,19 @@ export default function TrailerModal({ video, movieTitle, onClose }: TrailerModa
           <X className="h-6 w-6" />
         </button>
         <div className="aspect-video overflow-hidden rounded-xl bg-black">
-          <iframe
-            title={video.name || `${movieTitle} trailer`}
-            src={toYouTubeEmbedUrl(video.key, { autoplay: true })}
-            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-            allowFullScreen
-            className="h-full w-full border-0"
-          />
+          {embedUrl ? (
+            <iframe
+              title={video.name || `${movieTitle} trailer`}
+              src={embedUrl}
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+              allowFullScreen
+              className="h-full w-full border-0"
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center px-5 text-sm text-white">
+              This trailer is unavailable.
+            </div>
+          )}
         </div>
       </section>
     </div>

@@ -9,7 +9,7 @@ import { Hero } from './detail/Hero';
 import { InfoList } from './detail/InfoList';
 import { Overview } from './detail/Overview';
 import { TitleBlock } from './detail/TitleBlock';
-import { useAmbientColor } from './detail/useAmbientColor';
+import { useAmbientColor } from '@/src/hooks/useAmbientColor';
 import { extractIdFromSlug } from '@/src/lib/slug';
 import { backdropSrcSet, tmdbImageUrl } from '@/src/lib/image';
 import { extractYouTubeId } from '@/src/lib/youtube';
@@ -221,7 +221,7 @@ export function MovieDetailPage() {
             collectionMovies={collectionMovies}
             similarMovies={similarMovies}
             providers={providers}
-            videos={videos}
+            videos={youtubeVideos}
             images={images}
             movieTitle={movie.title}
             onPlayTrailer={openTrailer}

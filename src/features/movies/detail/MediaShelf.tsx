@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Play, X } from 'lucide-react';
 import { tmdbImageUrl } from '@/src/lib/image';
 import type { MovieImageRow, MovieVideoRow } from '@/src/types/database';
@@ -13,6 +13,16 @@ interface MediaShelfProps {
 export function MediaShelf({ movieTitle, videos, images, onPlayTrailer }: MediaShelfProps) {
   const [lightboxPath, setLightboxPath] = useState<string | null>(null);
   const photos = images.filter((image) => image.kind === 'backdrop').slice(0, 8);
+
+  useEffect(() => {
+    if (!lightboxPath) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setLightboxPath(null);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [lightboxPath]);
+
   if (videos.length === 0 && photos.length === 0) return null;
 
   return (

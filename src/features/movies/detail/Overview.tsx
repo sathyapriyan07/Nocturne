@@ -34,15 +34,21 @@ export function Overview({ overview, directors, writers }: OverviewProps) {
   const [overflows, setOverflows] = useState(false);
 
   useEffect(() => {
+    setExpanded(false);
+  }, [overview]);
+
+  useEffect(() => {
     const text = textRef.current;
     if (!text) return;
 
-    const measure = () => setOverflows(text.scrollHeight > text.clientHeight + 1);
+    const measure = () => {
+      if (!expanded) setOverflows(text.scrollHeight > text.clientHeight + 1);
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(text);
     return () => observer.disconnect();
-  }, [overview]);
+  }, [expanded, overview]);
 
   return (
     <section className="mx-auto mt-6 w-full max-w-[1200px] px-4 sm:px-6 md:mt-7">
@@ -60,9 +66,11 @@ export function Overview({ overview, directors, writers }: OverviewProps) {
             <button
               type="button"
               onClick={() => setExpanded((value) => !value)}
-              className={`absolute bottom-0 right-0 bg-[var(--page-bg)] pl-2 text-sm font-semibold text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2 ${
-                expanded ? 'static mt-1 block bg-transparent pl-0' : ''
-              }`}
+              className={
+                expanded
+                  ? 'mt-1 block text-sm font-semibold text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2'
+                  : 'absolute bottom-0 right-0 bg-[var(--page-bg)] pl-2 text-sm font-semibold text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2'
+              }
             >
               {expanded ? 'less' : 'more'}
             </button>

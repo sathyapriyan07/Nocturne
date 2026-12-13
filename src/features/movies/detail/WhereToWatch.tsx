@@ -62,6 +62,7 @@ export function WhereToWatch({ providers }: WhereToWatchProps) {
                   const provider = entry.watch_providers;
                   if (!provider) return null;
                   const logoUrl = tmdbImageUrl(provider.logo_path, 'w92');
+                  const providerLink = isSafeHttpUrl(entry.link) ? entry.link ?? undefined : undefined;
                   const content = (
                     <>
                       {logoUrl ? (
@@ -78,14 +79,14 @@ export function WhereToWatch({ providers }: WhereToWatchProps) {
                         </span>
                       )}
                       <span className="min-w-0 flex-1 truncate text-sm font-medium text-[var(--ink)]">{provider.name}</span>
-                      {isSafeHttpUrl(entry.link) && <ExternalLink className="h-4 w-4 shrink-0 text-[var(--ink-dim)]" />}
+                      {providerLink && <ExternalLink className="h-4 w-4 shrink-0 text-[var(--ink-dim)]" />}
                     </>
                   );
                   return (
                     <li key={`${group.id}-${entry.provider_id}`}>
-                      {isSafeHttpUrl(entry.link) ? (
+                      {providerLink ? (
                         <a
-                          href={entry.link}
+                          href={providerLink}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex min-h-14 items-center gap-3 bg-[var(--bg-surface)] px-3 py-2 hover:bg-[var(--bg-elevated)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"

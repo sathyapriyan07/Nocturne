@@ -26,7 +26,7 @@ export default function CastSheet({ cast, onClose }: CastSheetProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/55 p-0 backdrop-blur-sm sm:items-center sm:p-5"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-5"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -36,7 +36,7 @@ export default function CastSheet({ cast, onClose }: CastSheetProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="cast-sheet-title"
-        className="liquid-glass flex max-h-[88dvh] w-full max-w-2xl flex-col rounded-t-3xl bg-[var(--page-bg)] p-5 sm:rounded-3xl sm:p-7"
+        className="flex max-h-[88dvh] w-full max-w-2xl flex-col rounded-t-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-elevated)] sm:rounded-3xl sm:p-7"
       >
         <div className="flex items-center justify-between gap-4">
           <div>
