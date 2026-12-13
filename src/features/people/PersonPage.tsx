@@ -20,7 +20,7 @@ function KnownForFolderSkeleton() {
     <div className="flex items-center justify-center py-10">
       <div
         aria-hidden="true"
-        className="h-[200px] w-[224px] animate-pulse rounded-2xl bg-[var(--bg-elevated)]"
+        className="h-[200px] w-[224px] rounded-2xl bg-[var(--bg-elevated)]"
       />
     </div>
   );

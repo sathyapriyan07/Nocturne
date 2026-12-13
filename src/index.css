@@ -4,9 +4,9 @@
 @import "./styles/globals.css";
 
 @theme {
-  --font-sans: "Familjen Grotesk";
-  --font-display: "Familjen Grotesk";
-  --font-mono: "Familjen Grotesk";
+  --font-sans: "SF Pro Display", sans-serif;
+  --font-display: "SF Pro Display", sans-serif;
+  --font-mono: "SF Pro Display", sans-serif;
   --color-background: var(--bg-canvas);
   --color-foreground: var(--text-primary);
   --color-muted: var(--bg-elevated);

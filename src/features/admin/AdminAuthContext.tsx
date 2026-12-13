@@ -153,8 +153,8 @@ export function AdminGuard({ children }: { children: ReactNode }) {
   if (loading) {
     return (
       <div className="mx-auto max-w-[1200px] px-4 py-20 sm:px-6">
-        <div className="h-8 w-48 animate-pulse rounded-lg bg-[var(--bg-elevated)]" />
-        <div className="mt-6 h-48 w-full animate-pulse rounded-3xl bg-[var(--bg-elevated)]" />
+        <div className="h-8 w-48 rounded-lg bg-[var(--bg-elevated)]" />
+        <div className="mt-6 h-48 w-full rounded-3xl bg-[var(--bg-elevated)]" />
       </div>
     );
   }

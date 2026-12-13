@@ -40,8 +40,8 @@ const AdminSettingsPage = lazy(() =>
 function RouteFallback() {
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-16 sm:px-6">
-      <div className="h-8 w-44 animate-pulse rounded-lg bg-[var(--bg-elevated)]" />
-      <div className="mt-6 h-56 w-full animate-pulse rounded-3xl bg-[var(--bg-elevated)]" />
+      <div className="h-8 w-44 rounded-lg bg-[var(--bg-elevated)]" />
+      <div className="mt-6 h-56 w-full rounded-3xl bg-[var(--bg-elevated)]" />
     </div>
   );
 }

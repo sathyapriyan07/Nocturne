@@ -361,20 +361,21 @@ export function MovieDetailPage() {
           </div>
 
           {/* Action Bar */}
-          <div className="order-3 mt-2 flex flex-wrap items-center gap-2 sm:mt-4 sm:gap-3">
+          <div className="order-3 mt-5 w-full sm:mt-7">
+            <div className="flex w-full flex-nowrap items-stretch gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => toggleWatchlist(movie.id)}
-              className={`inline-flex min-h-8 items-center gap-1 rounded-md px-2 py-1.5 text-[10px] font-semibold transition-colors whitespace-nowrap sm:min-h-[44px] sm:gap-2 sm:rounded-xl sm:px-5 sm:py-2.5 sm:text-xs ${
+              className={`inline-flex min-h-8 min-w-0 flex-1 basis-0 items-center justify-center gap-1 rounded-md px-1 py-1.5 text-center text-[10px] font-semibold leading-tight transition-colors whitespace-normal sm:min-h-[44px] sm:gap-2 sm:rounded-xl sm:px-2 sm:py-2.5 sm:text-xs ${
                 inWatchlist
                   ? 'bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]'
                   : 'bg-[var(--text-primary)] text-[var(--bg-canvas)] hover:opacity-90'
               }`}
             >
               {inWatchlist ? (
-                <Check className="h-3 w-3 sm:h-4 sm:w-4" />
+                <Check className="h-3 w-3 shrink-0 sm:h-4 sm:w-4" />
               ) : (
-                <Bookmark className="h-3 w-3 sm:h-4 sm:w-4" />
+                <Bookmark className="h-3 w-3 shrink-0 sm:h-4 sm:w-4" />
               )}
               <span>{inWatchlist ? 'In Watchlist' : 'Add to Watchlist'}</span>
             </button>
@@ -382,13 +383,13 @@ export function MovieDetailPage() {
             <button
               type="button"
               onClick={() => toggleWatched(movie.id)}
-              className={`inline-flex min-h-8 items-center gap-1 rounded-md border px-2 py-1.5 text-[10px] font-medium transition-colors whitespace-nowrap sm:min-h-[44px] sm:gap-2 sm:rounded-xl sm:px-4 sm:py-2.5 sm:text-xs ${
+              className={`inline-flex min-h-8 min-w-0 flex-1 basis-0 items-center justify-center gap-1 rounded-md border px-1 py-1.5 text-center text-[10px] font-medium leading-tight transition-colors whitespace-normal sm:min-h-[44px] sm:gap-2 sm:rounded-xl sm:px-2 sm:py-2.5 sm:text-xs ${
                 watched
                   ? 'border-[var(--accent)] bg-[var(--accent-subtle)] text-[var(--accent)]'
                   : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
               }`}
             >
-              <Eye className="h-3 w-3 sm:h-4 sm:w-4" />
+              <Eye className="h-3 w-3 shrink-0 sm:h-4 sm:w-4" />
               <span>{watched ? 'Watched' : 'Mark Watched'}</span>
             </button>
 
@@ -396,13 +397,13 @@ export function MovieDetailPage() {
               <button
                 type="button"
                 onClick={() => (heroEmbedUrl ? setHeroVideo(null) : playInHero(trailer))}
-                className={`inline-flex min-h-8 items-center gap-1 rounded-md border px-2 py-1.5 text-[10px] font-medium transition-colors whitespace-nowrap sm:min-h-[44px] sm:gap-2 sm:rounded-xl sm:px-4 sm:py-2.5 sm:text-xs ${
+                className={`inline-flex min-h-8 min-w-0 flex-1 basis-0 items-center justify-center gap-1 rounded-md border px-1 py-1.5 text-center text-[10px] font-medium leading-tight transition-colors whitespace-normal sm:min-h-[44px] sm:gap-2 sm:rounded-xl sm:px-2 sm:py-2.5 sm:text-xs ${
                   heroEmbedUrl
                     ? 'border-[var(--accent)] bg-[var(--accent-subtle)] text-[var(--accent)]'
                     : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
                 }`}
               >
-                <Play className="h-3 w-3 sm:h-4 sm:w-4" />
+                <Play className="h-3 w-3 shrink-0 sm:h-4 sm:w-4" />
                 <span>{heroEmbedUrl ? 'Close Trailer' : 'Watch Trailer'}</span>
               </button>
             )}
@@ -410,14 +411,14 @@ export function MovieDetailPage() {
             <button
               type="button"
               onClick={handleShare}
-              className="inline-flex min-h-8 items-center gap-1 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-1.5 text-[10px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] whitespace-nowrap sm:min-h-[44px] sm:gap-2 sm:rounded-xl sm:px-4 sm:py-2.5 sm:text-xs"
+              className="inline-flex min-h-8 min-w-0 flex-1 basis-0 items-center justify-center gap-1 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-1 py-1.5 text-center text-[10px] font-medium leading-tight text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] whitespace-normal sm:min-h-[44px] sm:gap-2 sm:rounded-xl sm:px-2 sm:py-2.5 sm:text-xs"
             >
-              <Share2 className="h-3 w-3 sm:h-4 sm:w-4" />
+              <Share2 className="h-3 w-3 shrink-0 sm:h-4 sm:w-4" />
               <span>Share</span>
             </button>
-
+            </div>
             {shareToast && (
-              <span className="text-xs font-medium text-[var(--accent)]" role="status">
+              <span className="mt-2 block text-xs font-medium text-[var(--accent)]" role="status">
                 {shareToast}
               </span>
             )}
@@ -478,7 +479,7 @@ export function MovieDetailPage() {
             <div
               role="tablist"
               aria-label="Movie details"
-              className="flex gap-5 overflow-x-auto border-b border-[var(--border-hairline)]"
+              className="grid grid-cols-3 border-b border-[var(--border-hairline)]"
               onKeyDown={(event) => {
                 const currentIndex = movieDetailTabs.findIndex((tab) => tab.id === activeDetailTab);
                 let nextIndex = currentIndex;
@@ -505,7 +506,7 @@ export function MovieDetailPage() {
                   aria-controls={`movie-details-panel-${tab.id}`}
                   tabIndex={activeDetailTab === tab.id ? 0 : -1}
                   onClick={() => setActiveDetailTab(tab.id)}
-                  className={`min-h-10 shrink-0 border-b-2 px-1 text-xs font-semibold transition-colors sm:text-sm ${
+                  className={`flex min-h-10 w-full min-w-0 items-center justify-center whitespace-nowrap border-b-2 px-1 text-[11px] font-semibold transition-colors sm:text-sm ${
                     activeDetailTab === tab.id
                       ? 'border-[var(--accent)] text-[var(--text-primary)]'
                       : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -516,13 +517,13 @@ export function MovieDetailPage() {
               ))}
             </div>
 
-            {activeDetailTab === 'cast' && (
-              <div
-                id="movie-details-panel-cast"
-                role="tabpanel"
-                aria-labelledby="movie-details-tab-cast"
-                className="pt-3"
-              >
+            <div
+              id="movie-details-panel-cast"
+              role="tabpanel"
+              aria-labelledby="movie-details-tab-cast"
+              hidden={activeDetailTab !== 'cast'}
+              className="pt-3"
+            >
                 <div className="mt-3">
             <CastRail cast={cast} />
           </div>
@@ -632,16 +633,15 @@ export function MovieDetailPage() {
                       Cast and crew information is not available.
                     </p>
                   )}
-              </div>
-            )}
+            </div>
 
-            {activeDetailTab === 'similar' && (
-              <div
-                id="movie-details-panel-similar"
-                role="tabpanel"
-                aria-labelledby="movie-details-tab-similar"
-                className="pt-2"
-              >
+            <div
+              id="movie-details-panel-similar"
+              role="tabpanel"
+              aria-labelledby="movie-details-tab-similar"
+              hidden={activeDetailTab !== 'similar'}
+              className="pt-2"
+            >
                 {movie.collection && collectionMovies.length > 0 && (
                   <div className="-mx-4 sm:-mx-6">
                     <PosterRail title={`Part of ${movie.collection.name}`} movies={collectionMovies} />
@@ -652,22 +652,20 @@ export function MovieDetailPage() {
                     <PosterRail title="More Like This" movies={similar} />
                   </div>
                 )}
-                {!movie.collection && similar.length === 0 && (
+                {collectionMovies.length === 0 && similar.length === 0 && (
                   <p className="py-4 text-sm text-[var(--text-secondary)]">No related movies available.</p>
                 )}
-              </div>
-            )}
+            </div>
 
-            {activeDetailTab === 'watch' && (
-              <div
-                id="movie-details-panel-watch"
-                role="tabpanel"
-                aria-labelledby="movie-details-tab-watch"
-                className="pt-2"
-              >
+            <div
+              id="movie-details-panel-watch"
+              role="tabpanel"
+              aria-labelledby="movie-details-tab-watch"
+              hidden={activeDetailTab !== 'watch'}
+              className="pt-2"
+            >
                 <WatchProviders providers={providers} />
-              </div>
-            )}
+            </div>
           </div>
         </div>
 

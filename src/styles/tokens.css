@@ -27,9 +27,9 @@
   --radius-lg: 20px;
   --radius-xl: 24px;
 
-  --font-display: "Familjen Grotesk";
-  --font-body: "Familjen Grotesk";
-  --font-mono: "Familjen Grotesk";
+  --font-display: "SF Pro Display", sans-serif;
+  --font-body: "SF Pro Display", sans-serif;
+  --font-mono: "SF Pro Display", sans-serif;
 
   --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
 }

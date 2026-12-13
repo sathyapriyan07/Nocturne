@@ -275,7 +275,7 @@ export function AdminMovieEditPage() {
               onClick={handleRefreshFull}
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] px-4 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-50"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw className="h-3.5 w-3.5" />
               <span>Re-import from TMDB</span>
             </button>
           </div>
