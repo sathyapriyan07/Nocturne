@@ -324,7 +324,7 @@ export function MovieDetailPage() {
             <button
               type="button"
               onClick={() => toggleWatchlist(movie.id)}
-              className={`inline-flex min-h-8 items-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold transition-colors whitespace-nowrap sm:min-h-[44px] sm:gap-2 sm:rounded-xl sm:px-5 sm:py-2.5 sm:text-sm ${
+              className={`inline-flex min-h-8 items-center gap-1 rounded-md px-2 py-1.5 text-[10px] font-semibold transition-colors whitespace-nowrap sm:min-h-[44px] sm:gap-2 sm:rounded-xl sm:px-5 sm:py-2.5 sm:text-xs ${
                 inWatchlist
                   ? 'bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]'
                   : 'bg-[var(--text-primary)] text-[var(--bg-canvas)] hover:opacity-90'
@@ -341,7 +341,7 @@ export function MovieDetailPage() {
             <button
               type="button"
               onClick={() => toggleWatched(movie.id)}
-              className={`inline-flex min-h-8 items-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap sm:min-h-[44px] sm:gap-2 sm:rounded-xl sm:px-4 sm:py-2.5 sm:text-sm ${
+              className={`inline-flex min-h-8 items-center gap-1 rounded-md border px-2 py-1.5 text-[10px] font-medium transition-colors whitespace-nowrap sm:min-h-[44px] sm:gap-2 sm:rounded-xl sm:px-4 sm:py-2.5 sm:text-xs ${
                 watched
                   ? 'border-[var(--accent)] bg-[var(--accent-subtle)] text-[var(--accent)]'
                   : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
@@ -355,7 +355,7 @@ export function MovieDetailPage() {
               <button
                 type="button"
                 onClick={() => (heroEmbedUrl ? setHeroVideo(null) : playInHero(trailer))}
-                className={`inline-flex min-h-8 items-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap sm:min-h-[44px] sm:gap-2 sm:rounded-xl sm:px-4 sm:py-2.5 sm:text-sm ${
+                className={`inline-flex min-h-8 items-center gap-1 rounded-md border px-2 py-1.5 text-[10px] font-medium transition-colors whitespace-nowrap sm:min-h-[44px] sm:gap-2 sm:rounded-xl sm:px-4 sm:py-2.5 sm:text-xs ${
                   heroEmbedUrl
                     ? 'border-[var(--accent)] bg-[var(--accent-subtle)] text-[var(--accent)]'
                     : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
@@ -369,7 +369,7 @@ export function MovieDetailPage() {
             <button
               type="button"
               onClick={handleShare}
-              className="inline-flex min-h-8 items-center gap-1 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-1.5 text-[11px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] whitespace-nowrap sm:min-h-[44px] sm:gap-2 sm:rounded-xl sm:px-4 sm:py-2.5 sm:text-sm"
+              className="inline-flex min-h-8 items-center gap-1 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-1.5 text-[10px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] whitespace-nowrap sm:min-h-[44px] sm:gap-2 sm:rounded-xl sm:px-4 sm:py-2.5 sm:text-xs"
             >
               <Share2 className="h-3 w-3 sm:h-4 sm:w-4" />
               <span>Share</span>
@@ -396,13 +396,13 @@ export function MovieDetailPage() {
                 <div className="mt-6 grid grid-cols-1 gap-4 border-t border-[var(--border-hairline)] pt-6 sm:grid-cols-2">
                   {directors.length > 0 && (
                     <div>
-                      <span className="text-xs font-medium text-[var(--text-tertiary)]">Director</span>
+                      <span className="text-[10px] font-bold text-[var(--text-tertiary)] sm:text-[11px]">Director</span>
                       <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
                         {directors.map((d) => (
                           <Link
                             key={d.person_id}
                             to={personPath(d.person_id, d.people?.slug || d.people?.name)}
-                            className="text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent)]"
+                            className="text-xs font-normal text-[var(--text-primary)] hover:text-[var(--accent)] sm:text-[13px]"
                           >
                             {d.people?.name}
                           </Link>
@@ -412,13 +412,13 @@ export function MovieDetailPage() {
                   )}
                   {writers.length > 0 && (
                     <div>
-                      <span className="text-xs font-medium text-[var(--text-tertiary)]">Writers</span>
+                      <span className="text-[10px] font-bold text-[var(--text-tertiary)] sm:text-[11px]">Writers</span>
                       <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
                         {writers.slice(0, 4).map((w) => (
                           <Link
                             key={`${w.person_id}-${w.job}`}
                             to={personPath(w.person_id, w.people?.slug || w.people?.name)}
-                            className="text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent)]"
+                            className="text-xs font-normal text-[var(--text-primary)] hover:text-[var(--accent)] sm:text-[13px]"
                           >
                             {w.people?.name}
                           </Link>

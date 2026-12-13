@@ -8,6 +8,12 @@ html {
   text-rendering: optimizeLegibility;
 }
 
+*,
+*::before,
+*::after {
+  font-family: "Familjen Grotesk", var(--font-body);
+}
+
 body, button, input, select, textarea, code, pre {
   font-family: var(--font-body);
 }
