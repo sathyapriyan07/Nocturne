@@ -3,7 +3,6 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useWatchlist } from '@/src/hooks/useWatchlist';
 import { useAmbientColor } from '@/src/hooks/useAmbientColor';
 import { HeroSlide } from './HeroSlide';
-import { PageDots } from './PageDots';
 import type { FeaturedMovie } from './api';
 
 interface FeaturedHeroProps {
@@ -258,17 +257,6 @@ export function FeaturedHero({ movies }: FeaturedHeroProps) {
           >
             <ChevronRight className="h-6 w-6" />
           </button>
-
-          <div className="absolute inset-x-0 bottom-3 z-20 flex justify-center px-2 sm:bottom-5">
-            <PageDots
-              count={movies.length}
-              activeIndex={activeIndex}
-              playing={playing}
-              reducedMotion={reducedMotion}
-              onSelect={manualSelect}
-              onTogglePlayback={() => setUserPaused((paused) => !paused)}
-            />
-          </div>
         </>
       )}
     </section>
