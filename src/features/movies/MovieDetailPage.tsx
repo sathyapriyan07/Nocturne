@@ -178,7 +178,7 @@ export function MovieDetailPage() {
 
       <article className="pb-16">
         {/* Full-bleed hero backdrop or inline YouTube trailer */}
-          <div className="relative h-[55vh] min-h-[240px] max-h-[640px] w-full overflow-hidden bg-[var(--bg-canvas)]">
+          <div className="relative h-[36vh] min-h-[180px] max-h-[420px] w-full overflow-hidden bg-[var(--bg-canvas)]">
             {heroEmbedUrl ? (
               <>
                 <iframe
@@ -284,26 +284,26 @@ export function MovieDetailPage() {
               {(movie.imdb_rating != null ||
                 movie.rotten_tomatoes_rating != null ||
                 movie.letterboxd_rating != null) && (
-                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-[var(--text-secondary)] sm:text-[11px]">
+                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-[var(--text-secondary)] sm:text-[11px]">
                   {movie.imdb_rating != null && (
-                    <span className="inline-flex items-center gap-1">
-                      <img src="/assets/imdb-logo.png" alt="IMDb" className="h-5 w-8 object-contain" />
+                    <span className="inline-flex items-center gap-0.5">
+                      <img src="/assets/imdb-logo.png" alt="IMDb" className="h-3 w-6 object-cover" />
                       <span>{movie.imdb_rating.toFixed(1)}</span>
                     </span>
                   )}
                   {movie.rotten_tomatoes_rating != null && (
-                    <span className="inline-flex items-center gap-1">
+                    <span className="inline-flex items-center gap-0.5">
                       <img
                         src="/assets/rotten-tomatoes-logo.png"
                         alt="Rotten Tomatoes"
-                        className="h-4 w-4 object-contain"
+                        className="h-3 w-3 object-contain"
                       />
                       <span>{movie.rotten_tomatoes_rating}%</span>
                     </span>
                   )}
                   {movie.letterboxd_rating != null && (
-                    <span className="inline-flex items-center gap-1">
-                      <img src="/assets/letterboxd-logo.png" alt="Letterboxd" className="h-4 w-4 object-contain" />
+                    <span className="inline-flex items-center gap-0.5">
+                      <img src="/assets/letterboxd-logo.png" alt="Letterboxd" className="h-3 w-3 object-contain" />
                       <span>{movie.letterboxd_rating.toFixed(1)}/5</span>
                     </span>
                   )}
@@ -311,7 +311,7 @@ export function MovieDetailPage() {
               )}
 
               {genres.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-x-2 text-xs text-[var(--text-secondary)] sm:text-sm">
+                <div className="mt-1 flex flex-wrap gap-x-2 text-xs text-[var(--text-secondary)] sm:text-sm">
                   {genres.map((g) => (
                     <Link
                       key={g.id}
@@ -331,7 +331,7 @@ export function MovieDetailPage() {
               )}
             </div>
 
-            <div className="aspect-[2/3] w-24 shrink-0 overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] shadow-[var(--shadow-card)] sm:w-32 md:w-36">
+            <div className="aspect-[2/3] w-24 shrink-0 overflow-hidden rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] shadow-[var(--shadow-card)] sm:w-32 md:w-36">
               {posterUrl ? (
                 <img
                   src={posterUrl}
@@ -351,7 +351,7 @@ export function MovieDetailPage() {
           </div>
 
           {/* Action Bar */}
-          <div className="order-3 mt-3 flex flex-wrap items-center gap-2 sm:mt-5 sm:gap-3">
+          <div className="order-3 mt-2 flex flex-wrap items-center gap-2 sm:mt-4 sm:gap-3">
             <button
               type="button"
               onClick={() => toggleWatchlist(movie.id)}
@@ -414,17 +414,17 @@ export function MovieDetailPage() {
           </div>
 
           {/* Overview & Key Facts */}
-          <div className="order-2 mt-4 sm:mt-8">
+          <div className="order-2 mt-2 sm:mt-5">
             <div>
               <h2 className="font-display text-base font-semibold tracking-tight text-[var(--text-primary)] sm:text-xl">
                 Overview
               </h2>
-              <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-base">
+              <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-base">
                 {movie.overview || 'No synopsis available for this title.'}
               </p>
 
               {(directors.length > 0 || writers.length > 0) && (
-                <div className="mt-6 grid grid-cols-1 gap-4 border-t border-[var(--border-hairline)] pt-6 sm:grid-cols-2">
+                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {directors.length > 0 && (
                     <div>
                       <span className="text-[10px] font-bold text-[var(--text-tertiary)] sm:text-[11px]">Director</span>
