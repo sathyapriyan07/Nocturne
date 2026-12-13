@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Bookmark, Check, Eye, Film, Play, Share2, X } from 'lucide-react';
+import { Bookmark, Check, Eye, Film, Play, Share2, User, X } from 'lucide-react';
 import { fetchMovieDetail, fetchSimilarMovies } from './api';
 import { extractIdFromSlug, personPath } from '@/src/lib/slug';
 import { backdropSrcSet, posterSrcSet, tmdbImageUrl } from '@/src/lib/image';
@@ -34,12 +34,16 @@ export function MovieDetailPage() {
   const [shareToast, setShareToast] = useState<string | null>(null);
   const [failedLogoPath, setFailedLogoPath] = useState<string | null>(null);
   const [activeDetailTab, setActiveDetailTab] = useState<MovieDetailTab>('cast');
+  const [overviewExpanded, setOverviewExpanded] = useState(false);
+  const [crewExpanded, setCrewExpanded] = useState(false);
 
   useEffect(() => {
     setHeroVideo(null);
     setLightboxImage(null);
     setFailedLogoPath(null);
     setActiveDetailTab('cast');
+    setOverviewExpanded(false);
+    setCrewExpanded(false);
   }, [movieId]);
 
   const { data, isLoading, isError } = useQuery({
@@ -431,7 +435,19 @@ export function MovieDetailPage() {
                 Overview
               </h2>
               <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-base">
-                {movie.overview || 'No synopsis available for this title.'}
+                {!overviewExpanded && movie.overview && movie.overview.length > 220
+                  ? `${movie.overview.slice(0, 220).trimEnd()}… `
+                  : movie.overview || 'No synopsis available for this title.'}
+                {movie.overview && movie.overview.length > 220 && (
+                  <button
+                    type="button"
+                    aria-expanded={overviewExpanded}
+                    onClick={() => setOverviewExpanded((expanded) => !expanded)}
+                    className="ml-1 whitespace-nowrap font-semibold text-[var(--accent)] hover:underline"
+                  >
+                    {overviewExpanded ? 'Show less' : 'View more'}
+                  </button>
+                )}
               </p>
 
               {(directors.length > 0 || writers.length > 0) && (
@@ -534,20 +550,54 @@ export function MovieDetailPage() {
               <h2 className="font-display text-xl font-semibold tracking-tight text-[var(--text-primary)]">
                 Key Crew
               </h2>
-              <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
-                {keyCrew.slice(0, 12).map((c) => (
-                  <Link
-                    key={`${c.person_id}-${c.job}`}
-                    to={personPath(c.person_id, c.people?.slug || c.people?.name)}
-                    className="group rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 transition-colors hover:border-[var(--accent)]"
-                  >
-                    <p className="text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
-                      {c.people?.name}
-                    </p>
-                    <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{c.job}</p>
-                  </Link>
-                ))}
-              </div>
+              <ul className="mt-3 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
+                {(crewExpanded ? keyCrew : keyCrew.slice(0, 12)).map((c) => {
+                  const person = c.people;
+                  if (!person) return null;
+                  const imageUrl = tmdbImageUrl(person.profile_path, 'w185');
+                  return (
+                    <li key={`${c.person_id}-${c.job}`}>
+                      <Link
+                        to={personPath(c.person_id, person.slug || person.name)}
+                        className="group flex items-center gap-2 py-2"
+                      >
+                        <div className="h-8 w-8 shrink-0 overflow-hidden bg-[var(--bg-elevated)]">
+                          {imageUrl ? (
+                            <img
+                              src={imageUrl}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                              referrerPolicy="no-referrer"
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center text-[var(--text-tertiary)]">
+                              <User className="h-4 w-4" aria-hidden="true" />
+                            </div>
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-medium text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+                            {person.name}
+                          </p>
+                          <p className="truncate text-[11px] text-[var(--text-secondary)]">{c.job}</p>
+                        </div>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+              {keyCrew.length > 12 && (
+                <button
+                  type="button"
+                  onClick={() => setCrewExpanded((expanded) => !expanded)}
+                  aria-expanded={crewExpanded}
+                  className="mt-2 min-h-7 text-xs font-medium text-[var(--accent)] hover:underline"
+                >
+                  {crewExpanded ? 'Show less' : 'View more'}
+                </button>
+              )}
             </section>
           )}
 

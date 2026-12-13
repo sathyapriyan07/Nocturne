@@ -24,7 +24,9 @@ function readStoredMode(): ThemeMode {
 }
 
 function applyThemeClass(mode: ThemeMode): void {
-  document.documentElement.classList.toggle('dark', resolveIsDark(mode));
+  const isDark = resolveIsDark(mode);
+  document.documentElement.classList.toggle('dark', isDark);
+  document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
 }
 
 export function useTheme() {
