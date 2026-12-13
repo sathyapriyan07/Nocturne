@@ -177,9 +177,8 @@ export function MovieDetailPage() {
       />
 
       <article className="pb-16">
-        <div className="mx-auto max-w-[1200px] px-4 pt-6 sm:px-6 sm:pt-8">
-          {/* Hero Card: Backdrop Image or Inline YouTube Trailer Embed */}
-          <div className="relative aspect-video max-h-[540px] w-full overflow-hidden rounded-3xl border border-[var(--border-hairline)] bg-zinc-950 shadow-[var(--shadow-elevated)]">
+        {/* Full-bleed hero backdrop or inline YouTube trailer */}
+          <div className="relative h-[55vh] min-h-[240px] max-h-[640px] w-full overflow-hidden bg-[var(--bg-canvas)]">
             {heroEmbedUrl ? (
               <>
                 <iframe
@@ -212,8 +211,13 @@ export function MovieDetailPage() {
                     className="h-full w-full object-cover object-center"
                   />
                 ) : (
-                  <div className="h-full w-full bg-zinc-900" />
+                  <div className="h-full w-full bg-[var(--bg-canvas)]" />
                 )}
+
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.2)_0%,transparent_30%,var(--bg-canvas)_100%)]"
+                />
 
                 {trailer && (
                   <button
@@ -229,12 +233,11 @@ export function MovieDetailPage() {
               </>
             )}
           </div>
-        </div>
 
         {/* Main Header (Left) & Compact Poster (Right) */}
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
           <div className="flex flex-col">
-          <div className="relative z-10 order-1 mt-6 flex flex-row items-start justify-between gap-4 sm:gap-8">
+          <div className="relative z-10 order-1 mt-3 flex flex-row items-start justify-between gap-3 sm:mt-6 sm:gap-8">
             <div className="min-w-0 flex-1">
               {logoUrl ? (
                 <>
@@ -245,7 +248,7 @@ export function MovieDetailPage() {
                     decoding="async"
                     referrerPolicy="no-referrer"
                     onError={() => setFailedLogoPath(movie.logo_path)}
-                    className="mt-2.5 max-h-14 w-auto max-w-full object-contain object-left drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)] dark:drop-shadow-none sm:max-h-20 sm:max-w-[320px]"
+                    className="mt-1 max-h-14 w-auto max-w-full object-contain object-left drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)] dark:drop-shadow-none sm:max-h-20 sm:max-w-[320px]"
                   />
                 </>
               ) : (
@@ -273,14 +276,42 @@ export function MovieDetailPage() {
                     {(year || runtime || movie.certification) && <span aria-hidden="true">·</span>}
                     <span className="font-semibold text-[var(--text-primary)]">
                       ★ {rating}
-                      {movie.vote_count ? ` (${movie.vote_count.toLocaleString()})` : ''}
                     </span>
                   </>
                 )}
               </div>
 
+              {(movie.imdb_rating != null ||
+                movie.rotten_tomatoes_rating != null ||
+                movie.letterboxd_rating != null) && (
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-[var(--text-secondary)] sm:text-[11px]">
+                  {movie.imdb_rating != null && (
+                    <span className="inline-flex items-center gap-1">
+                      <img src="/assets/imdb-logo.png" alt="IMDb" className="h-5 w-8 object-contain" />
+                      <span>{movie.imdb_rating.toFixed(1)}</span>
+                    </span>
+                  )}
+                  {movie.rotten_tomatoes_rating != null && (
+                    <span className="inline-flex items-center gap-1">
+                      <img
+                        src="/assets/rotten-tomatoes-logo.png"
+                        alt="Rotten Tomatoes"
+                        className="h-4 w-4 object-contain"
+                      />
+                      <span>{movie.rotten_tomatoes_rating}%</span>
+                    </span>
+                  )}
+                  {movie.letterboxd_rating != null && (
+                    <span className="inline-flex items-center gap-1">
+                      <img src="/assets/letterboxd-logo.png" alt="Letterboxd" className="h-4 w-4 object-contain" />
+                      <span>{movie.letterboxd_rating.toFixed(1)}/5</span>
+                    </span>
+                  )}
+                </div>
+              )}
+
               {genres.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-x-2 text-xs text-[var(--text-secondary)] sm:text-sm">
+                <div className="mt-2 flex flex-wrap gap-x-2 text-xs text-[var(--text-secondary)] sm:text-sm">
                   {genres.map((g) => (
                     <Link
                       key={g.id}
@@ -320,7 +351,7 @@ export function MovieDetailPage() {
           </div>
 
           {/* Action Bar */}
-          <div className="order-3 mt-4 flex flex-wrap items-center gap-2 sm:mt-6 sm:gap-3">
+          <div className="order-3 mt-3 flex flex-wrap items-center gap-2 sm:mt-5 sm:gap-3">
             <button
               type="button"
               onClick={() => toggleWatchlist(movie.id)}
@@ -383,7 +414,7 @@ export function MovieDetailPage() {
           </div>
 
           {/* Overview & Key Facts */}
-          <div className="order-2 mt-6 sm:mt-10">
+          <div className="order-2 mt-4 sm:mt-8">
             <div>
               <h2 className="font-display text-base font-semibold tracking-tight text-[var(--text-primary)] sm:text-xl">
                 Overview

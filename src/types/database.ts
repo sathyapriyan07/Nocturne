@@ -33,6 +33,9 @@ export interface MovieRow {
   revenue: number | null;
   vote_average: number | null;
   vote_count: number | null;
+  imdb_rating: number | null;
+  rotten_tomatoes_rating: number | null;
+  letterboxd_rating: number | null;
   popularity: number | null;
   poster_path: string | null;
   backdrop_path: string | null;

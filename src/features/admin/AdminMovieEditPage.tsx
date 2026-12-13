@@ -56,6 +56,9 @@ export function AdminMovieEditPage() {
   const [certification, setCertification] = useState('');
   const [releaseDate, setReleaseDate] = useState('');
   const [runtime, setRuntime] = useState('');
+  const [imdbRating, setImdbRating] = useState('');
+  const [rottenTomatoesRating, setRottenTomatoesRating] = useState('');
+  const [letterboxdRating, setLetterboxdRating] = useState('');
   const [isFeatured, setIsFeatured] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
 
@@ -79,6 +82,9 @@ export function AdminMovieEditPage() {
     setCertification(m.certification || '');
     setReleaseDate(m.release_date || '');
     setRuntime(m.runtime ? String(m.runtime) : '');
+    setImdbRating(m.imdb_rating != null ? String(m.imdb_rating) : '');
+    setRottenTomatoesRating(m.rotten_tomatoes_rating != null ? String(m.rotten_tomatoes_rating) : '');
+    setLetterboxdRating(m.letterboxd_rating != null ? String(m.letterboxd_rating) : '');
     setIsFeatured(Boolean(m.is_featured));
     setIsHidden(Boolean(m.is_hidden));
   }, [editData]);
@@ -93,6 +99,20 @@ export function AdminMovieEditPage() {
     if (trimmedTrailer && !parsedYtId) {
       setErrorMsg('Please enter a valid YouTube trailer URL (youtube.com or youtu.be) or 11-character video ID.');
       return;
+    }
+
+    const ratings = [
+      { value: imdbRating, label: 'IMDb', max: 10 },
+      { value: rottenTomatoesRating, label: 'Rotten Tomatoes', max: 100 },
+      { value: letterboxdRating, label: 'Letterboxd', max: 5 },
+    ];
+    for (const rating of ratings) {
+      if (rating.value.trim() === '') continue;
+      const value = Number(rating.value);
+      if (!Number.isFinite(value) || value < 0 || value > rating.max) {
+        setErrorMsg(`${rating.label} rating must be between 0 and ${rating.max}.`);
+        return;
+      }
     }
 
     setSaving(true);
@@ -112,6 +132,10 @@ export function AdminMovieEditPage() {
           certification: certification.trim() || null,
           release_date: releaseDate.trim() || null,
           runtime: runtime ? Number.parseInt(runtime, 10) : null,
+          imdb_rating: imdbRating.trim() === '' ? null : Number(imdbRating),
+          rotten_tomatoes_rating:
+            rottenTomatoesRating.trim() === '' ? null : Number(rottenTomatoesRating),
+          letterboxd_rating: letterboxdRating.trim() === '' ? null : Number(letterboxdRating),
           is_featured: isFeatured,
           is_hidden: isHidden,
           updated_at: nowIso,
@@ -322,6 +346,57 @@ export function AdminMovieEditPage() {
                   onChange={(e) => setCertification(e.target.value)}
                   className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 text-sm text-[var(--text-primary)]"
                 />
+              </div>
+            </div>
+
+            <div className="sm:col-span-2">
+              <p className="text-xs font-semibold text-[var(--text-secondary)]">External Ratings</p>
+              <div className="mt-1.5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div>
+                  <label htmlFor="imdb-rating" className="block text-[11px] text-[var(--text-tertiary)]">
+                    IMDb (out of 10)
+                  </label>
+                  <input
+                    id="imdb-rating"
+                    type="number"
+                    min="0"
+                    max="10"
+                    step="0.1"
+                    value={imdbRating}
+                    onChange={(e) => setImdbRating(e.target.value)}
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 text-sm text-[var(--text-primary)] tabular-nums"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="rotten-tomatoes-rating" className="block text-[11px] text-[var(--text-tertiary)]">
+                    Rotten Tomatoes (%)
+                  </label>
+                  <input
+                    id="rotten-tomatoes-rating"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value={rottenTomatoesRating}
+                    onChange={(e) => setRottenTomatoesRating(e.target.value)}
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 text-sm text-[var(--text-primary)] tabular-nums"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="letterboxd-rating" className="block text-[11px] text-[var(--text-tertiary)]">
+                    Letterboxd (out of 5)
+                  </label>
+                  <input
+                    id="letterboxd-rating"
+                    type="number"
+                    min="0"
+                    max="5"
+                    step="0.1"
+                    value={letterboxdRating}
+                    onChange={(e) => setLetterboxdRating(e.target.value)}
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 text-sm text-[var(--text-primary)] tabular-nums"
+                  />
+                </div>
               </div>
             </div>
 
