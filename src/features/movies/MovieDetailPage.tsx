@@ -16,6 +16,14 @@ import { EmptyState } from '@/src/components/ui/EmptyState';
 import { Seo } from '@/src/components/ui/Seo';
 import type { MovieVideoRow } from '@/src/types/database';
 
+const movieDetailTabs = [
+  { id: 'cast', label: 'Cast & Crew' },
+  { id: 'similar', label: 'More Like This' },
+  { id: 'watch', label: 'Where to Watch' },
+] as const;
+
+type MovieDetailTab = (typeof movieDetailTabs)[number]['id'];
+
 export function MovieDetailPage() {
   const { id: param } = useParams();
   const movieId = extractIdFromSlug(param);
@@ -25,11 +33,13 @@ export function MovieDetailPage() {
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const [shareToast, setShareToast] = useState<string | null>(null);
   const [failedLogoPath, setFailedLogoPath] = useState<string | null>(null);
+  const [activeDetailTab, setActiveDetailTab] = useState<MovieDetailTab>('cast');
 
   useEffect(() => {
     setHeroVideo(null);
     setLightboxImage(null);
     setFailedLogoPath(null);
+    setActiveDetailTab('cast');
   }, [movieId]);
 
   const { data, isLoading, isError } = useQuery({
@@ -464,8 +474,56 @@ export function MovieDetailPage() {
           </div>
           </div>
 
-          {/* Cast Rail */}
-          <div className="mt-6">
+          <div className="mt-5">
+            <div
+              role="tablist"
+              aria-label="Movie details"
+              className="flex gap-5 overflow-x-auto border-b border-[var(--border-hairline)]"
+              onKeyDown={(event) => {
+                const currentIndex = movieDetailTabs.findIndex((tab) => tab.id === activeDetailTab);
+                let nextIndex = currentIndex;
+                if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % movieDetailTabs.length;
+                else if (event.key === 'ArrowLeft') {
+                  nextIndex = (currentIndex - 1 + movieDetailTabs.length) % movieDetailTabs.length;
+                } else if (event.key === 'Home') nextIndex = 0;
+                else if (event.key === 'End') nextIndex = movieDetailTabs.length - 1;
+                else return;
+
+                event.preventDefault();
+                const nextTab = movieDetailTabs[nextIndex];
+                setActiveDetailTab(nextTab.id);
+                document.getElementById(`movie-details-tab-${nextTab.id}`)?.focus();
+              }}
+            >
+              {movieDetailTabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  id={`movie-details-tab-${tab.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeDetailTab === tab.id}
+                  aria-controls={`movie-details-panel-${tab.id}`}
+                  tabIndex={activeDetailTab === tab.id ? 0 : -1}
+                  onClick={() => setActiveDetailTab(tab.id)}
+                  className={`min-h-10 shrink-0 border-b-2 px-1 text-xs font-semibold transition-colors sm:text-sm ${
+                    activeDetailTab === tab.id
+                      ? 'border-[var(--accent)] text-[var(--text-primary)]'
+                      : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {activeDetailTab === 'cast' && (
+              <div
+                id="movie-details-panel-cast"
+                role="tabpanel"
+                aria-labelledby="movie-details-tab-cast"
+                className="pt-3"
+              >
+                <div className="mt-3">
             <CastRail cast={cast} />
           </div>
 
@@ -565,25 +623,52 @@ export function MovieDetailPage() {
               </div>
             </section>
           )}
-        </div>
 
-        {/* Collection Rail */}
-        {movie.collection && collectionMovies.length > 0 && (
-          <div className="mt-4">
-            <PosterRail title={`Part of ${movie.collection.name}`} movies={collectionMovies} />
+                {cast.length === 0 &&
+                  keyCrew.length === 0 &&
+                  youtubeVideos.length === 0 &&
+                  backdropPhotos.length === 0 && (
+                    <p className="py-4 text-sm text-[var(--text-secondary)]">
+                      Cast and crew information is not available.
+                    </p>
+                  )}
+              </div>
+            )}
+
+            {activeDetailTab === 'similar' && (
+              <div
+                id="movie-details-panel-similar"
+                role="tabpanel"
+                aria-labelledby="movie-details-tab-similar"
+                className="pt-2"
+              >
+                {movie.collection && collectionMovies.length > 0 && (
+                  <div className="-mx-4 sm:-mx-6">
+                    <PosterRail title={`Part of ${movie.collection.name}`} movies={collectionMovies} />
+                  </div>
+                )}
+                {similar.length > 0 && (
+                  <div className="-mx-4 sm:-mx-6">
+                    <PosterRail title="More Like This" movies={similar} />
+                  </div>
+                )}
+                {!movie.collection && similar.length === 0 && (
+                  <p className="py-4 text-sm text-[var(--text-secondary)]">No related movies available.</p>
+                )}
+              </div>
+            )}
+
+            {activeDetailTab === 'watch' && (
+              <div
+                id="movie-details-panel-watch"
+                role="tabpanel"
+                aria-labelledby="movie-details-tab-watch"
+                className="pt-2"
+              >
+                <WatchProviders providers={providers} />
+              </div>
+            )}
           </div>
-        )}
-
-        {/* Similar Movies Rail */}
-        {similar.length > 0 && (
-          <div className="mt-2">
-            <PosterRail title="More Like This" movies={similar} />
-          </div>
-        )}
-
-        {/* Where to Watch */}
-        <div className="mx-auto mt-8 w-full max-w-[1200px] px-4 sm:px-6">
-          <WatchProviders providers={providers} />
         </div>
 
         {/* Image Lightbox */}
