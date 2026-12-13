@@ -4,6 +4,8 @@ interface SeoProps {
   title: string;
   description?: string;
   image?: string | null;
+  preloadImage?: string | null;
+  preloadImageSrcSet?: string;
   type?: 'website' | 'video.movie' | 'profile';
 }
 
@@ -11,6 +13,8 @@ export function Seo({
   title,
   description = 'Discover curated films, cast filmographies, trailers, and where to watch across streaming services with Reel.',
   image,
+  preloadImage,
+  preloadImageSrcSet,
   type = 'website',
 }: SeoProps) {
   const fullTitle = title.includes('Reel') ? title : `${title} – Reel`;
@@ -26,6 +30,16 @@ export function Seo({
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
       {canonical && <link rel="canonical" href={canonical} />}
+      {preloadImage && (
+        <link
+          rel="preload"
+          as="image"
+          href={preloadImage}
+          fetchPriority="high"
+          imageSrcSet={preloadImageSrcSet}
+          imageSizes="100vw"
+        />
+      )}
       {canonical && <meta property="og:url" content={canonical} />}
       {image && <meta property="og:image" content={image} />}
       <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />

@@ -3,6 +3,12 @@ export interface ProductionCountry {
   name: string;
 }
 
+export interface ProductionCompany {
+  id: number;
+  name: string;
+  origin_country?: string;
+}
+
 export interface MovieCollection {
   id: number;
   name: string;
@@ -42,6 +48,7 @@ export interface MovieRow {
   logo_path: string | null;
   certification: string | null;
   production_countries: ProductionCountry[] | null;
+  production_companies: ProductionCompany[] | null;
   collection: MovieCollection | null;
   is_featured: boolean;
   is_hidden: boolean;

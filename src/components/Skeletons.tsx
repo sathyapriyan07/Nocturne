@@ -43,21 +43,34 @@ export function GridSkeleton({ count = 12 }: { count?: number }) {
 
 export function MovieDetailSkeleton() {
   return (
-    <div className="pb-16">
-      <div className="h-[360px] w-full bg-[var(--bg-elevated)] sm:h-[460px]" />
+    <div className="pb-32">
+      <div className="h-[62vh] min-h-[360px] max-h-[560px] w-full bg-[var(--bg-elevated)] md:h-[70vh] md:min-h-[500px] md:max-h-[760px]" />
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-        <div className="-mt-20 flex flex-col gap-6 sm:flex-row sm:items-end">
-          <div className="aspect-[2/3] w-36 shrink-0 rounded-2xl bg-[var(--bg-subtle)] sm:w-48" />
-          <div className="flex-1 space-y-3 pb-2">
-            <div className="h-9 w-2/3 rounded-xl bg-[var(--bg-elevated)]" />
-            <div className="h-4 w-1/2 rounded bg-[var(--bg-elevated)]" />
+        <div className="-mt-24 flex flex-col items-center md:-mt-32 md:flex-row md:items-end md:gap-7">
+          <div className="order-2 mt-5 aspect-[2/3] w-24 shrink-0 rounded-xl bg-[var(--bg-subtle)] sm:w-28 md:order-1 md:mt-0 md:w-36 md:rounded-2xl" />
+          <div className="order-1 flex w-full flex-1 flex-col items-center space-y-3 pb-1 md:order-2 md:items-start">
+            <div className="h-10 w-2/3 max-w-[420px] rounded-xl bg-[var(--bg-elevated)] sm:h-16" />
+            <div className="h-4 w-1/2 max-w-[320px] rounded bg-[var(--bg-elevated)]" />
+            <div className="flex gap-2">
+              <div className="h-6 w-14 rounded-full bg-[var(--bg-elevated)]" />
+              <div className="h-6 w-16 rounded-full bg-[var(--bg-elevated)]" />
+              <div className="h-6 w-16 rounded-full bg-[var(--bg-elevated)]" />
+            </div>
           </div>
         </div>
-        <div className="mt-10 space-y-4">
+        <div className="mx-auto mt-7 grid max-w-[560px] grid-cols-[minmax(0,1fr)_repeat(3,52px)] gap-2">
+          <div className="h-[52px] rounded-full bg-[var(--bg-elevated)]" />
+          <div className="h-[52px] rounded-full bg-[var(--bg-elevated)]" />
+          <div className="h-[52px] rounded-full bg-[var(--bg-elevated)]" />
+          <div className="h-[52px] rounded-full bg-[var(--bg-elevated)]" />
+        </div>
+        <div className="mt-7 space-y-4">
           <div className="h-4 w-full rounded bg-[var(--bg-elevated)]" />
           <div className="h-4 w-5/6 rounded bg-[var(--bg-elevated)]" />
           <div className="h-4 w-3/4 rounded bg-[var(--bg-elevated)]" />
         </div>
+        <div className="mt-8 h-12 rounded-full bg-[var(--bg-elevated)]" />
+        <div className="mt-6 h-24 rounded-2xl bg-[var(--bg-elevated)]" />
       </div>
     </div>
   );

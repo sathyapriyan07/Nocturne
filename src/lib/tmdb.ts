@@ -268,9 +268,6 @@ function pickBestLogo(logos?: TmdbImageItem[]): string | null {
     const aEn = a.iso_639_1 === 'en' ? 1 : 0;
     const bEn = b.iso_639_1 === 'en' ? 1 : 0;
     if (aEn !== bEn) return bEn - aEn;
-    const aPng = a.file_path.toLowerCase().endsWith('.svg') ? 0 : 1;
-    const bPng = b.file_path.toLowerCase().endsWith('.svg') ? 0 : 1;
-    if (aPng !== bPng) return bPng - aPng;
     const voteDiff = (b.vote_average ?? 0) - (a.vote_average ?? 0);
     if (voteDiff !== 0) return voteDiff;
     return (b.width ?? 0) - (a.width ?? 0);
@@ -297,6 +294,7 @@ interface TmdbMovieFull {
   poster_path: string | null;
   backdrop_path: string | null;
   production_countries?: Array<{ iso_3166_1: string; name: string }>;
+  production_companies?: Array<{ id: number; name: string; origin_country?: string }>;
   belongs_to_collection?: {
     id: number;
     name: string;
@@ -500,6 +498,7 @@ export async function importMovieById(
       logo_path: selectedLogo,
       certification,
       production_countries: data.production_countries || [],
+      production_companies: data.production_companies || [],
       collection: data.belongs_to_collection || null,
       is_featured: existingMovie?.is_featured ?? false,
       is_hidden: existingMovie?.is_hidden ?? false,
@@ -519,8 +518,8 @@ export async function importMovieById(
     throwPgError('movie_genres', mgErr);
   }
 
-  // 3. People (top 20 cast + key crew)
-  const topCast = (data.credits?.cast || []).slice(0, 20);
+  // 3. People (full cast + key crew)
+  const topCast = data.credits?.cast || [];
   const keyCrew = (data.credits?.crew || []).filter((c) => KEY_CREW_JOBS.has(c.job));
 
   const peopleMap = new Map<

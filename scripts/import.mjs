@@ -38,6 +38,17 @@ function toSlug(input) {
   );
 }
 
+function pickBestLogo(logos = []) {
+  return [...logos]
+    .sort((a, b) => {
+      const languagePriority = Number(b.iso_639_1 === 'en') - Number(a.iso_639_1 === 'en');
+      if (languagePriority !== 0) return languagePriority;
+      const voteDifference = (b.vote_average || 0) - (a.vote_average || 0);
+      if (voteDifference !== 0) return voteDifference;
+      return (b.width || 0) - (a.width || 0);
+    })[0]?.file_path || null;
+}
+
 async function tmdbFetch(path, params = {}) {
   const url = new URL(`https://api.themoviedb.org/3${path}`);
   for (const [k, v] of Object.entries(params)) {
@@ -60,6 +71,7 @@ async function importMovie(movieId) {
   });
 
   const genres = data.genres || [];
+  const selectedLogo = pickBestLogo(data.images?.logos);
   if (genres.length > 0) {
     await supabase.from('genres').upsert(
       genres.map((g) => ({ id: g.id, name: g.name })),
@@ -87,12 +99,31 @@ async function importMovie(movieId) {
       popularity: data.popularity ?? null,
       poster_path: data.poster_path || null,
       backdrop_path: data.backdrop_path || null,
+      logo_path: selectedLogo,
       production_countries: data.production_countries || [],
+      production_companies: data.production_companies || [],
       collection: data.belongs_to_collection || null,
       updated_at: new Date().toISOString(),
     },
     { onConflict: 'id' }
   );
+
+  const logoRows = (data.images?.logos || []).map((logo) => ({
+    movie_id: data.id,
+    kind: 'logo',
+    file_path: logo.file_path,
+    width: logo.width || null,
+    height: logo.height || null,
+    iso_639_1: logo.iso_639_1 || null,
+    vote_average: logo.vote_average ?? null,
+    vote_count: logo.vote_count ?? null,
+  }));
+  if (logoRows.length > 0) {
+    const { error: logoErr } = await supabase
+      .from('movie_images')
+      .upsert(logoRows, { onConflict: 'movie_id,file_path' });
+    if (logoErr) throw logoErr;
+  }
 
   await supabase.from('movie_genres').delete().eq('movie_id', data.id);
   if (genres.length > 0) {
@@ -101,7 +132,7 @@ async function importMovie(movieId) {
       .insert(genres.map((g) => ({ movie_id: data.id, genre_id: g.id })));
   }
 
-  const topCast = (data.credits?.cast || []).slice(0, 20);
+  const topCast = data.credits?.cast || [];
   const keyCrew = (data.credits?.crew || []).filter((c) => KEY_CREW_JOBS.has(c.job));
   const peopleMap = new Map();
 

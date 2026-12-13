@@ -128,6 +128,47 @@ h1, h2, h3, h4, .font-display {
   }
 }
 
+.movie-hero-ambient {
+  background: radial-gradient(
+    ellipse at 50% 100%,
+    color-mix(in srgb, var(--ambient) 28%, transparent) 0%,
+    transparent 68%
+  );
+}
+
+.detail-tab-thumb {
+  background: rgb(var(--lg-tint) / 0.26);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 450ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.detail-panel {
+  animation: detail-panel-in 150ms ease-out both;
+}
+
+@keyframes detail-panel-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.detail-panel {
+  transition: opacity 150ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-tab-thumb,
+  .detail-panel {
+    animation: none;
+    transition: none;
+  }
+}
+
 @media (prefers-reduced-transparency: reduce) {
   .liquid-glass,
   .liquid-glass[data-refract] {

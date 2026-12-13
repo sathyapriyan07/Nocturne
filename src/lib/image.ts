@@ -30,6 +30,7 @@ export function backdropSrcSet(path: string | null | undefined): string | undefi
   const sizes: Array<[BackdropSize, number]> = [
     ['w780', 780],
     ['w1280', 1280],
+    ['original', 2000],
   ];
   return sizes.map(([size, width]) => `${tmdbImageUrl(path, size)} ${width}w`).join(', ');
 }

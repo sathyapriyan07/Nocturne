@@ -7,6 +7,9 @@
   --text-primary: #1d1d1f;
   --text-secondary: #6e6e73;
   --text-tertiary: #86868b;
+  --page-bg: var(--bg-canvas);
+  --ink: var(--text-primary);
+  --ink-dim: var(--text-secondary);
 
   --accent: #0071e3;
   --accent-hover: #0077ed;
